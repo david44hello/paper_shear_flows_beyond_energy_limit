@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-23 00:44:35 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `56cf1294a00da99ca6b0bbd7b50a9fd80f8ad80fbad689d0460254c8638bf23a`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-23 00:44:29 UTC** (signed by DigiCert, serial `0xCC2EDF587A249D7A665E4CA760041885`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-23 00:44 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981256 at 2026-12-23 01:11:44 UTC** (block hash `000000000000000000007fcf81bdd19368026b5f31ad560dd211f4acc9cbccd4`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -21,8 +21,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `56cf1294a00da99ca6b0bbd7b50a9fd80f8ad80fbad689d0460254c8638bf23a`) at **`2026-12-23 00:44:29 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `shear_flows_beyond_energy_limit_v1.pdf.tsr` certifies `shear_flows_beyond_energy_limit_v1.pdf` (SHA-256 `daff718a5c4029b8613d82e4208d728381cb375dd70b4ace356358a3b68f1cb7`) at **`2026-12-23 00:44:29 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `56cf1294a00da99ca6b0bbd7b50a9fd80f8ad80fbad689d0460254c8638bf23a`) — **Pending Bitcoin confirmation — submitted 2026-12-23 00:44 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `shear_flows_beyond_energy_limit_v1.pdf.ots` certifies `shear_flows_beyond_energy_limit_v1.pdf` (SHA-256 `daff718a5c4029b8613d82e4208d728381cb375dd70b4ace356358a3b68f1cb7`) — **Pending Bitcoin confirmation — submitted 2026-12-23 00:44 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `56cf1294a00da99ca6b0bbd7b50a9fd80f8ad80fbad689d0460254c8638bf23a`) — **Confirmed in Bitcoin block #981256 at `2026-12-23 01:11:44 UTC`** (block `000000000000000000007fcf81bdd19368026b5f31ad560dd211f4acc9cbccd4`).
+- **OpenTimestamps (`.ots`):** `shear_flows_beyond_energy_limit_v1.pdf.ots` certifies `shear_flows_beyond_energy_limit_v1.pdf` (SHA-256 `daff718a5c4029b8613d82e4208d728381cb375dd70b4ace356358a3b68f1cb7`) — **Confirmed in Bitcoin block #981256 at `2026-12-23 01:11:44 UTC`** (block `000000000000000000007fcf81bdd19368026b5f31ad560dd211f4acc9cbccd4`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25547910
