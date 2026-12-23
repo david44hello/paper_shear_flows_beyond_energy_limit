@@ -1,0 +1,1067 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{fillbetween}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Global stability of three-dimensional shear flows beyond the energy limit},
+  pdfauthor={Dave Goel}
+}
+
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.2ex plus .4ex minus .2ex}{-.7em}{\normalfont\bfseries}}
+\makeatother
+\setlength{\emergencystretch}{2.5em}
+\dimen\footins=9.2in
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\ff}{\mathbf f}
+\newcommand{\hh}{\mathbf h}
+\newcommand{\zz}{\mathbf z}
+\newcommand{\xx}{\mathbf x}
+\newcommand{\phiv}{\boldsymbol\varphi}
+\newcommand{\ex}{\mathbf e_x}
+\newcommand{\ey}{\mathbf e_y}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\nm}[1]{\|#1\|}
+\newcommand{\nE}{\nu_E}
+\newcommand{\PH}{\mathbb P}
+\newcommand{\St}{\Lambda}
+\newcommand{\Rey}{\mathrm{Re}\,}
+
+\title[Global stability of three-dimensional shear flows]{Global stability of three-dimensional shear flows beyond the energy limit}
+\author{Dave Goel}
+\subjclass[2020]{Primary 76E05; Secondary 76D05, 35Q30, 37N10}
+\keywords{hydrodynamic stability, global nonlinear stability, shear flows, plane Couette flow, plane Poiseuille flow, pipe flow, Reynolds-Orr energy limit, Navier-Stokes equations}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25547910}{December 23, 2026, 00:42 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/CVKKT.NFXKV}{mathpreprints.org/CVKKT.NFXKV}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Below which speed does a flow return to its smooth laminar state after a disturbance of any size? Since Reynolds in 1895 and Orr in 1907 the general proof for three-dimensional disturbances has been the energy method, which works as long as no disturbance can grow in energy even for a moment. Whether laminar flow is globally stable beyond this limit has remained open, as far as we know, for plane Couette, plane Poiseuille and pipe flow. We prove that it is, in periodic channels and pipes of any length and in infinitely long ones: up to a common Reynolds number strictly above the classical energy limit every disturbance of finite energy decays exponentially, at a rate that depends neither on its size nor on the length. We also settle when the energy method is exact: in periodic channels, with or without rotation about the spanwise axis, and in periodic pipes, the energy limit is the true limit of global stability if and only if it is also the limit of linear stability. The reason is physical. A disturbance can hold its energy only through its Reynolds stress; the stress changes the mean flow, and in the changed mean flow the disturbance must decay. The proof is constructive. Computations with rigorous error control, which also enter the result for all lengths of plane Poiseuille and pipe flow, give explicit bounds: the proven range of global stability grows by almost 17 percent for plane Couette flow in the periodic cell in which self-sustained turbulence is often studied, and by 5 percent for flow in a short pipe.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{Public chronology (UTC; \href{https://mathpreprints.org/CVKKT.NFXKV}{mathpreprints.org/CVKKT.NFXKV} and \href{https://github.com/david44hello/paper_shear_flows_beyond_energy_limit/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item \textbf{2026-12-23, 00:42 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25547910}{doi:10.5281/zenodo.25547910} (latest \href{https://doi.org/10.5281/zenodo.25547909}{25547909}) \textperiodcentered{} \href{https://github.com/david44hello/paper_shear_flows_beyond_energy_limit/tree/v1}{GitHub v1} \textperiodcentered{} \href{https://mathpreprints.org/CVKKT.NFXKV/mv1/}{mv1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+
+\section{Introduction}\label{sec:intro}
+
+Plane Couette flow and pipe flow become turbulent although their laminar states are linearly stable at every Reynolds number that has been examined~\cite{Romanov1973,Meseguer2003,ChenWeiZhang2023}. Turbulence needs a disturbance of finite size. This raises two questions: how large must a disturbance be, and below which Reynolds number does no disturbance, however large, survive? The second question asks for the \emph{global stability limit} $R_G$. Below $R_G$ the laminar state is the only one that the flow can keep.
+
+The one general tool for a lower bound of $R_G$ is the energy method of Reynolds~\cite{Reynolds1895} and Orr~\cite{Orr1907}. The kinetic energy of a disturbance changes by production, which takes energy from the mean shear, and by viscous dissipation. The nonlinear term redistributes energy but does not produce it. If the dissipation exceeds the production for \emph{every} admissible velocity field, all disturbances decay. This holds up to the energy limit $R_E$, the solution of a linear variational problem; Serrin~\cite{Serrin1959} made it a theorem on the Navier--Stokes equations. For three-dimensional disturbances $R_E=20.66$ for plane Couette flow and $49.6$ for plane Poiseuille flow (half the wall distance as unit of length and half the velocity difference, or the centreline velocity, as unit of velocity)~\cite{Joseph1966,JosephCarmi1969,Busse1972}, and $81.5$ for pipe flow~\cite{JosephCarmi1969}. Sustained turbulence is seen from about $325$ in plane Couette flow~\cite{Manneville2015} and $2040$ in pipes~\cite{Avila2011}.
+
+Beyond $R_E$ there are fields whose energy grows at first. This transient growth can be large~\cite{Trefethen1993}, and it does not decide whether the disturbance dies in the end. To prove that it does one needs a quantity other than the energy that decreases for every solution. For general three-dimensional disturbances no other quadratic form is useful at all sizes, because the nonlinear term does work in it; this was pointed out by Goulart and Chernyshenko~\cite{Goulart2012}, who proposed polynomials of higher degree. That programme has succeeded for \emph{two-dimensional} flow: Fuentes, Goluskin and Chernyshenko~\cite{Fuentes2022} proved global stability of two-dimensional plane Couette flow beyond its energy limit, and further results for two-dimensional Couette and Poiseuille flow have followed~\cite{Darrow2026,Iligaray2026,Zhang2026}, among them a recent preprint on two-dimensional Couette flow at every channel length~\cite{RichardsSmith2026}. For disturbances that do not vary along the stream two results reach beyond $R_E$ in rotating plane Couette flow: Kaiser and von~Wahl~\cite{KaiserVonWahl1996} constructed functionals that give stability for all sizes up to the linear limit, also at the limit itself~\cite{KageiVonWahl1999}, and sum-of-squares computations treat a doubly periodic version without walls~\cite{Huang2015}. For three-dimensional disturbances of flows between walls or in a pipe we are not aware of any earlier proof of global stability above $R_E$.
+
+Two other lines of work come close. First, one can shift the base profile and show that all solutions end in a bounded set, an idea of Hopf~\cite{Hopf1941} that was developed for bounds on turbulent dissipation~\cite{DoeringConstantin1992} and for absorbing zones in shear flows~\cite{Dauchot1997,Nagy2026}. Above $R_E$ such a zone contains the laminar state but need not shrink to it, and Nagy~\cite{Nagy2026} finds that the zones he computes are too large to extend the global limit. Second, \emph{small} disturbances decay wherever the flow is linearly stable~\cite{Sattinger1970}, and modified energies give explicit bounds for their size well above $R_E$~\cite{GaldiPadula1990,KaiserTilgner2005,KaiserMulone2005,Nagy2025}. The two do not meet as long as the zone is large and the small disturbances are very small. The observation behind this paper is that close to $R_E$ they always meet: the zone shrinks to a point as $R\to R_E$, while the size of the disturbances that are known to decay does not.
+
+\paragraph{Results.} We consider parallel flow in a channel, possibly rotating about the spanwise axis, and in a pipe, with fixed periods along the homogeneous directions; precise definitions are in Section~\ref{sec:setting}. Let $R_L$ be the limit of linear stability.
+
+\begin{itemize}[leftmargin=*]
+\item \emph{When is the energy method exact?} Theorem~\ref{thm:iff}: $R_G=R_E$ if and only if $R_L=R_E$. So the energy limit is the true limit of global stability exactly when the flow becomes linearly unstable there. In all other cases the laminar state remains globally stable beyond $R_E$. The equality $R_L=R_E$ is a condition on the critical fields of the energy method, which form a space of finite dimension, and that condition is due to von~Wahl~\cite{vonWahl1994}. What is new is that the same condition decides the fate of disturbances of any size.
+\item \emph{Shear flows.} Theorem~\ref{thm:shear}: $R_G>R_E$ for pipe flow, for every channel flow without rotation whose profile has a nonzero slope at a wall, in particular plane Couette and plane Poiseuille flow, for all periods. With rotation the only exception is a linear profile at one rotation rate, where the Coriolis force compensates exactly the part of the shear that tilts disturbances. This is the known case of rotating plane Couette flow in which the energy limit and the linear limit coincide~\cite{Busse1970,JosephMunson1970} (Theorem~\ref{thm:rot}).
+\item \emph{Any length.} Theorem~\ref{thm:periods}: let $R^*$ be the smallest energy limit over all periods. There is one $\delta_*>0$ such that for $R\le R^*+\delta_*$ every disturbance decays like $\nm{\uu(t)}\le2e^{-\lambda_0t}\nm{\uu(0)}$, for all periods and all sizes of the disturbance, and also in the infinite channel and the infinite pipe if the energy of the disturbance is finite. The theorem holds for the flows of Theorem~\ref{thm:shear} if, in addition, the energy problem has finitely many critical wavevectors, each with a simple eigenvalue, and no three of them add up to zero. We prove this for plane Couette flow, by hand, and for plane Poiseuille and pipe flow, with rigorous computations (Proposition~\ref{prop:H1}).
+\item \emph{Numbers.} Theorem~\ref{thm:numbers}: plane Couette flow with periods $1.75\pi\times1.2\pi$, close to the smallest cell that sustains turbulence~\cite{Hamilton1995}, is globally stable for every $R\le24.25$; the energy limit of this cell is $20.73$. For longer cells the certified gain is smaller, $3.7$ percent at length $4\pi$ (Table~\ref{tab:cert}). Theorem~\ref{thm:pipe}: pipe flow is globally stable for every $R\le87.3$ at length $1.26$ diameters, where the energy limit is $82.88$, and for every $R\le82.0$ at length $10.05$ diameters, where it is $81.59$ (Table~\ref{tab:pipe}).
+\end{itemize}
+
+Goulart and Chernyshenko~\cite{Goulart2012} showed that polynomial Lyapunov functionals must do better than the energy if the flow does remain globally stable at least slightly beyond the energy limit. Theorems~\ref{thm:iff} and~\ref{thm:shear} say when this ``if'' is fulfilled.
+
+\paragraph{The mechanism.} At $R_E$ some field $\ff$ balances production and dissipation. It can do so only by means of its Reynolds stress. Below we test the momentum equation with a mean profile and find that this same stress accelerates the mean flow, always in the direction that weakens the shear. In the weakened shear $\ff$ loses energy. So a disturbance that is not small cannot persist just above $R_E$: it destroys the shear on which it lives. A small disturbance does not change the mean flow, but then its evolution is linear, and the linear evolution leads away from the critical fields unless one of them is an eigenfunction of the linear problem. These two sentences are Steps~1 and~2 of the proof.
+
+\section{Flows, disturbances and the energy limit}\label{sec:setting}
+
+\paragraph{Base flows.} \emph{Channel}: $y\in[-1,1]$, and $x$, $z$ are periodic with periods $L_x$, $L_z$. The base flow is $U(y)\,\ex$, $U$ smooth on $[-1,1]$. \emph{Pipe}: $r\in[0,1]$, $x$ is periodic with period $L_x$, and the base flow is $U(r)\,\ex$ with $U$ a smooth function of $r^2$. In both cases $U'$ is not identically zero. Plane Couette flow is $U=y$, plane Poiseuille and pipe flow are $U=1-y^2$ and $U=1-r^2$. Other profiles are kept up by a steady body force. In the channel we allow rotation about the $z$ axis with the Coriolis term $q(v\,\ex-u\,\ey)$, $q\in\R$; in the pipe $q=0$, and $\ey$ stands for the radial unit vector. The disturbance $\uu=(u,v,w)$, where $v$ is the component normal to the wall (radial in the pipe), is divergence free, vanishes at the walls and satisfies
+\begin{equation}\label{eq:ns}
+\partial_t\uu+U\partial_x\uu+U'v\,\ex-q(v\,\ex-u\,\ey)+(\uu\cdot\nabla)\uu=-\nabla p+\nu\Delta\uu,\qquad \nu=1/R .
+\end{equation}
+The mean pressure gradient of the disturbance is zero; Remark~\ref{rem:flux} treats fixed flux.
+
+\paragraph{Spaces.} $\nm{\cdot}$ and $\ip{\cdot}{\cdot}$ are the norm and the product of $L^2$, integrals over the box. $H$ is the space of divergence-free $L^2$ fields with vanishing normal component at the walls, $\PH$ the orthogonal projection onto it, and $V$ the space of divergence-free $H^1$ fields that vanish at the walls. For complex fields products are Hermitian and real parts are understood in energies. Poincar\'e's inequality reads $\nm{\nabla\uu}^2\ge\lambda\nm{\uu}^2$ on $V$, with $\lambda=\pi^2/4$ in the channel and $\lambda=5.78$, slightly less than the first eigenvalue, in the pipe. Put $M=\max|U'|$, $U_0=\max|U|$ and
+\begin{equation}\label{eq:G}
+G_\nu(\uu)=\nu\nm{\nabla\uu}^2+\ip{U'u}{v},\qquad\text{so that}\qquad -2G_\nu(\uu)\le-2\nu\nm{\nabla\uu}^2+M\nm{\uu}^2 .
+\end{equation}
+
+\paragraph{Solutions.} We consider Leray--Hopf solutions: $\uu\in L^\infty(H)\cap L^2(V)$ locally in time, weakly continuous in $H$, with $\uu(t)\to\uu(0)$ strongly as $t\to0$ and $\partial_t\uu\in L^{4/3}(V')$ locally, which satisfy~\eqref{eq:ns} tested with fields of $V$ and the energy inequality
+\begin{equation}\label{eq:energy}
+\nm{\uu(t)}^2+2\int_s^tG_\nu(\uu)\dd t'\le\nm{\uu(s)}^2\qquad\text{for }s=0,\text{ for almost all }s>0,\text{ and all }t\ge s .
+\end{equation}
+Such times $s$ are called \emph{good}. Every initial state in $H$ has at least one such solution~\cite{Leray1934,Hopf1951,Temam}; whether it is unique is not known, and our statements hold for all of them. The Coriolis force does no work and does not appear in~\eqref{eq:energy}. The energy inequality has one consequence that we use several times: by~\eqref{eq:G}, $\nm{\uu(t)}^2\le e^{M(t-s)}\nm{\uu(s)}^2$ for good $s$ and $t\ge s$.
+
+\paragraph{The energy limit.} Let
+\begin{equation}\label{eq:nuE}
+\nE=\max_{\uu\in V}\frac{-\ip{U'u}{v}}{\nm{\nabla\uu}^2},\qquad R_E=\frac1\nE .
+\end{equation}
+The maximum is attained, because the numerator is a compact quadratic form on $V$. It is positive: for streamwise-independent fields $u$ is not tied to $v$ and $w$ by the divergence condition, so $u$ may be chosen as $-U'v$. Then $G_\nu(\uu)\ge(\nu-\nE)\nm{\nabla\uu}^2$. The \emph{critical fields}
+\begin{equation}\label{eq:K}
+K=\{\ff\in V:\;G_{\nE}(\ff)=0\}
+\end{equation}
+form a linear space, the eigenspace of a compact symmetric operator at its largest eigenvalue. So $K\neq\{0\}$ has finite dimension.
+
+\paragraph{Global stability.} The laminar state is \emph{globally stable} at $R$ if it is Lyapunov stable in $H$ (for every $\eps>0$ there is $\delta>0$ such that $\nm{\uu(0)}<\delta$ implies $\nm{\uu(t)}<\eps$ for all $t$ and all solutions) and every solution tends to $0$ in $H$. We define
+\begin{align*}
+R_G&=\sup\{R:\text{ the laminar state is globally stable at every }R'<R\},\\
+R_L&=\sup\{R:\text{ for every }R'<R\text{ the spectrum of the linearized operator lies in }\Rey<0\}.
+\end{align*}
+By~\eqref{eq:energy} and Poincar\'e's inequality $R_G\ge R_E$ and $R_L\ge R_E$.
+
+\paragraph{The linear problem.} Let $\St$ be the Stokes operator, $\ip{\St\uu}{\uu}=\nm{\nabla\uu}^2$ with form domain $V$. The linearized operator is
+\begin{equation}
+L_\nu=-\nu\St+B,\qquad B\uu=-\PH\big[U\partial_x\uu+(U'-q)v\,\ex+qu\,\ey\big].
+\end{equation}
+$B$ and its adjoint are of first order: $\nm{B\uu},\nm{B^*\uu}\le C_B\nm{\nabla\uu}$ with $C_B=U_0+(M+2|q|)\lambda^{-1/2}$. So $L_\nu$ comes from a bounded form on $V$ that is coercive up to a multiple of $\nm{\uu}^2$. It has the domain of $\St$ and compact resolvent, and it generates an analytic semigroup $E_\nu(t)=e^{tL_\nu}$~\cite{Kato}. At $\nu=\nE$ we split it into its symmetric and its skew part,
+\begin{equation}\label{eq:SA}
+L=L_{\nE}=S+A,\quad S\uu=-\nE\St\uu-\PH\big[\tfrac12U'(v\ex+u\ey)\big],\quad A\uu=-\PH\big[U\partial_x\uu+(\tfrac12U'-q)(v\ex-u\ey)\big].
+\end{equation}
+Then $G_{\nE}(\uu)=-\ip{S\uu}{\uu}\ge0$ and $K=\ker S$. The energy method sees $S$ only. Advection by the base flow, the rotational half of the shear and the Coriolis force are in $A$. When we speak of eigenvectors of $A$ in $K$, complex fields are allowed; $S$ and $A$ are real, so $K$ then stands for its complexification.
+
+\section{When is the energy method exact?}\label{sec:iff}
+
+\begin{theorem}\label{thm:iff}
+$R_G=R_E$ if and only if $R_L=R_E$. Both hold if and only if $K$ contains an eigenvector of $A$.
+\end{theorem}
+
+The equivalence of $R_L=R_E$ with a condition on the critical fields is due to von~Wahl~\cite{vonWahl1994}, who also discussed shear flow in a rotating layer; we include a short proof because we need its quantitative form~\eqref{eq:contract}. The statement on $R_G$ is new to our knowledge.
+
+\subsection{Four lemmas}
+
+\begin{lemma}[linear flow]\label{lem:linear}
+Let $t>0$ and $\nu,\nu'>0$. Then
+\begin{enumerate}[label=(\alph*),nosep]
+\item $\nm{E_\nu(t)\xx}^2\le e^{Mt}\nm{\xx}^2$;
+\item $\nm{\nabla E_\nu(t)\xx}$ and $\nm{\nabla E_\nu(t)^*\xx}$ are at most $C_\nu(t)\,t^{-1/2}\nm{\xx}$, $C_\nu(t)=(2\nu)^{-1/2}\exp\big((C_B^2/(2\nu)+M)t/2\big)$;
+\item $\nm{E_\nu(t)-E_{\nu'}(t)}\le e^{Mt}|\nu-\nu'|/(2\sqrt{\nu\nu'})$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $\zz(t)=E_\nu(t)\xx$, or $E_\nu(t)^*\xx$; the energy of both obeys $\frac{\dd}{\dd t}\nm{\zz}^2=-2G_\nu(\zz)$. So~\eqref{eq:G} gives (a), and with it $2\nu\int_0^t\nm{\nabla\zz}^2\dd s\le\nm{\xx}^2+M\int_0^te^{Ms}\dd s\,\nm{\xx}^2=e^{Mt}\nm{\xx}^2$. For (b),
+\[
+\tfrac{\dd}{\dd t}\nm{\nabla\zz}^2=2\Rey\ip{\partial_t\zz}{\St\zz}\le-2\nu\nm{\St\zz}^2+2C_B\nm{\nabla\zz}\nm{\St\zz}\le\tfrac{C_B^2}{2\nu}\nm{\nabla\zz}^2 .
+\]
+(For $t>0$ the orbit lies in the domain of every power of $L_\nu$, because the semigroup is analytic, and the domains of $L_\nu$, $L_\nu^*$ and $\St$ are the same, because $B$ and $B^*$ are of first order. So the calculation is legitimate; no regularity up to the wall is used.)
+Hence $\nm{\nabla\zz(t)}^2\le\exp(C_B^2t/(2\nu))\nm{\nabla\zz(s)}^2$ for $0<s<t$. Integrate over $s$ from $0$ to $t$ and use the previous bound. For (c) let $\zz=E_{\nu'}(t)\xx$ and $\mathbf w=E_\nu(t)\xx-\zz$. Then $\partial_t\mathbf w=L_\nu\mathbf w-(\nu-\nu')\St\zz$, $\mathbf w(0)=0$, and
+\[
+\tfrac{\dd}{\dd t}\nm{\mathbf w}^2\le-2\nu\nm{\nabla\mathbf w}^2+M\nm{\mathbf w}^2+2|\nu-\nu'|\nm{\nabla\zz}\nm{\nabla\mathbf w}\le M\nm{\mathbf w}^2+\tfrac{(\nu-\nu')^2}{2\nu}\nm{\nabla\zz}^2 .
+\]
+So $\nm{\mathbf w(t)}^2\le e^{Mt}\frac{(\nu-\nu')^2}{2\nu}\int_0^t\nm{\nabla\zz}^2\dd s\le e^{2Mt}\frac{(\nu-\nu')^2}{4\nu\nu'}\nm{\xx}^2$.
+\end{proof}
+
+\begin{lemma}[strict contraction]\label{lem:contract}
+At $\nu=\nE$ and for every $T>0$, $\nm{E(T)}\le1$, and $\nm{E(T)}<1$ if and only if $K$ contains no eigenvector of $A$.
+\end{lemma}
+\begin{proof}
+For $\zz(t)=E(t)\xx$ we have $\frac{\dd}{\dd t}\nm{\zz}^2=-2G_{\nE}(\zz)\le0$. If $A\ff=\ii\omega\ff$ with $\ff\in K$, then $L\ff=\ii\omega\ff$ and $\nm{E(T)\ff}=\nm{\ff}$. Conversely, let $\nm{E(T)}=1$. By Lemma~\ref{lem:linear}(b) $E(T)$ is compact, so $\nm{E(T)\xx}=\nm{\xx}=1$ for some $\xx$. Then $G_{\nE}(\zz(s))=0$ for $0<s\le T$, that is, $\zz(s)\in K$, $S\zz(s)=0$ and $\zz'(s)=A\zz(s)$. Let $K'\subset K$ be the span of all $\zz(s)$, $0<s\le T$. It has finite dimension, so the derivative $\zz'(s)$ also lies in $K'$. Hence $A$ maps $K'$ into itself. In the complexified space a skew map of finite dimension, not $\{0\}$, has an eigenvector.
+\end{proof}
+
+\begin{lemma}[shifted profile]\label{lem:shift}
+There is a Lipschitz function $g$ of $y$ (of $r$), zero at the walls, that depends only on $U$ and $\nE$, such that for all $\uu\in V$, $0<\alpha\le1$ and $\nu\ge(1-\alpha/4)\nE$
+\begin{equation}\label{eq:shift}
+\nu\nm{\nabla\uu}^2+\ip{(U'-\alpha g')u}{v}\ge\tfrac12\alpha\nE\nm{\nabla\uu}^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $g=c_dU$, $c_d=\min(1,\text{distance to the wall}/d)$ with $d\le\frac12$. Then $g'=U'$ outside the layers of thickness $d$ at the walls, and $|g'-U'|\le M+U_0/d$ in them. At the distance $\tau$ from a wall $|u||v|\le\frac\tau2\int_0^\tau|\partial_n\uu|^2$ by the Cauchy--Schwarz inequality for each component, where $\partial_n$ is the derivative along the normal; in the pipe the weight $r$ only grows towards the wall, so the same bound holds with the weight. Therefore $|\ip{(g'-U')u}{v}|\le(M+U_0/d)\frac{d^2}4\nm{\nabla\uu}^2$, and we choose $d$ so small that this is at most $\frac14\nE\nm{\nabla\uu}^2$. The left side of~\eqref{eq:shift} is
+\[
+\nu\nm{\nabla\uu}^2+(1-\alpha)\ip{U'u}{v}-\alpha\ip{(g'-U')u}{v}\ge\big[\nu-(1-\alpha)\nE-\tfrac14\alpha\nE\big]\nm{\nabla\uu}^2\ge\tfrac12\alpha\nE\nm{\nabla\uu}^2 .\qedhere
+\]
+\end{proof}
+In words: outside a thin layer the shift replaces the shear $U'$ by $(1-\alpha)U'$, and a weaker shear has a higher energy limit. The thin layer is Hopf's device~\cite{Hopf1941}: near the wall disturbances are too weak to matter.
+
+\begin{lemma}\label{lem:gronwall}
+Let $f\ge0$ be locally bounded and measurable on $[t_0,\infty)$, $\kappa>0$, $b\ge0$, and
+\begin{equation}\label{eq:gronwall}
+f(t)+\kappa\int_s^tf\dd t'\le f(s)+b(t-s)\qquad\text{for }s=t_0,\text{ for almost all }s>t_0,\text{ and all }t\ge s .
+\end{equation}
+Then $f(t)\le b/\kappa+\big(f(t_0)-b/\kappa\big)e^{-\kappa(t-t_0)}$.
+\end{lemma}
+\begin{proof}
+Fix $t$ and put $m(s)=f(t)+\kappa\int_s^tf\dd t'-b(t-s)$. This function is absolutely continuous, and $m(s)\le f(s)$ for $s=t_0$ and almost all $s$. So $m'=-\kappa f+b\le-\kappa m+b$ almost everywhere, and $e^{\kappa s}(m(s)-b/\kappa)$ does not increase. Compare $s=t_0$ with $s=t$, where $m(t)=f(t)$ and $m(t_0)\le f(t_0)$.
+\end{proof}
+
+Two more facts are proved in Appendix~\ref{app:lemmas}. The first is Ladyzhenskaya's inequality with a constant that does not depend on the periods,
+\begin{equation}\label{eq:lady}
+\nm{\uu}_{L^4}^2\le C\nm{\uu}^{1/2}\nm{\nabla\uu}^{3/2}\qquad(\uu\in V,\ \text{periods}\ge1).
+\end{equation}
+(For smaller periods $C$ depends on them, which does no harm in this section.) The second is that weak solutions feel a linear instability:
+\begin{lemma}\label{lem:unstable}
+If $L_\nu$ has an eigenvalue with positive real part, the laminar state is not Lyapunov stable.
+\end{lemma}
+
+\subsection{Proof of Theorem~\ref{thm:iff}}
+
+\paragraph{If $K$ contains an eigenvector of $A$, then $R_G=R_L=R_E$.} Let $A\ff=\ii\omega\ff$ with $0\ne\ff\in K$, and $F=\ker(L-\ii\omega)$. For $\mathbf g\in F$ we have $0=\Rey\ip{L\mathbf g}{\mathbf g}=\ip{S\mathbf g}{\mathbf g}$, and $S\le0$, so $S\mathbf g=0$ and $A\mathbf g=\ii\omega\mathbf g$. Hence $L^*=S-A=-\ii\omega$ on $F$. So $F$ and its orthogonal complement are both invariant under $L$, and $L-\ii\omega$ is invertible on the complement. The eigenvalue $\ii\omega$ is therefore semisimple and its spectral projection is the orthogonal projection onto $F$. The operators $L_\nu=L-(\nu-\nE)\St$ have the same domain for all $\nu$, and first-order perturbation theory~\cite{Kato} says that the eigenvalues which start from $\ii\omega$ are
+\begin{equation}
+\ii\omega-(\nu-\nE)\mu_j+o(\nu-\nE),
+\end{equation}
+where $\mu_j>0$ are the eigenvalues of the form $\nm{\nabla\mathbf g}^2$ on $F$. For all $\nu$ slightly below $\nE$ there is an eigenvalue with positive real part. So $R_L=R_E$, and $R_G=R_E$ by Lemma~\ref{lem:unstable}.
+
+\paragraph{If $K$ contains no eigenvector of $A$, then $R_L>R_E$ and $R_G>R_E$.} By Lemma~\ref{lem:contract} and Lemma~\ref{lem:linear}(c) with $T=1$ there are $\theta<1$ and a neighbourhood of $\nE$ in which
+\begin{equation}\label{eq:contract}
+\nm{E_\nu(1)}^2\le\theta .
+\end{equation}
+So the spectrum of $L_\nu$ lies in $\Rey<0$ there, and $R_L>R_E$. It remains to treat disturbances of any size. Let $0<\alpha\le1$ and $(1-\alpha/4)\nE\le\nu\le\nE$.
+
+\smallskip
+\emph{Step 1: every solution enters a ball whose radius is $O(\sqrt\alpha)$.} Test~\eqref{eq:ns} with $g\,\ex$, a field in $V$. The averages of $\partial_x\uu$, of $\partial_z\uu$ and of $v$ over the homogeneous directions vanish, the last one because of the divergence and the walls. So the advection by $U$, the term $U'v$, the Coriolis term and the pressure drop out, and
+\begin{equation}\label{eq:mean}
+\frac{\dd}{\dd t}\ip{\uu}{g\,\ex}=\ip{g'u}{v}-\nu\ip{\partial_yu}{g'}
+\end{equation}
+($\partial_r$ in the pipe). This is the balance of the mean momentum: the Reynolds stress drives the mean flow. Let $\mathbf m$ be the average of $\uu$ over the homogeneous directions and $\uu_1=\uu-\mathbf m$. As $\mathbf m$ has no normal component, $\ip{U'u}{v}$ and $\ip{g'u}{v}$ contain $\uu_1$ only. For
+\[
+F(t)=\tfrac12\nm{\uu+\alpha g\,\ex}^2=\tfrac12\nm{\uu}^2+\alpha\ip{\uu}{g\,\ex}+\tfrac12\alpha^2\nm{g}^2
+\]
+\eqref{eq:energy} and~\eqref{eq:mean} give, between good times $s$ and all $t\ge s$, that $F(t)-F(s)$ is at most the integral of
+\begin{align}
+&-\nu\nm{\nabla\mathbf m}^2-\Big[\nu\nm{\nabla\uu_1}^2+\ip{(U'-\alpha g')u_1}{v_1}\Big]-\alpha\nu\ip{\partial_ym_x}{g'}\nonumber\\
+&\qquad\le-\tfrac12\nu\nm{\nabla\mathbf m}^2-\tfrac12\alpha\nE\nm{\nabla\uu_1}^2+\tfrac12\nu\alpha^2\nm{g'}^2
+\le-\tfrac14\alpha\nE\lambda\nm{\uu}^2+\tfrac12\nE\alpha^2\nm{g'}^2 .\label{eq:ball0}
+\end{align}
+Here we used Lemma~\ref{lem:shift} and $\nu\ge\frac34\nE$. Let $\Sigma$ be the area $L_xL_z$ in the channel and the length $L_x$ in the pipe; $\nm{g}^2$ and $\nm{g'}^2$ are $\Sigma$ times numbers that depend on $U$ and $\nE$ only. With $\nm{\uu}^2\ge F-\alpha^2\nm{g}^2$ Lemma~\ref{lem:gronwall} gives $\limsup F\le C\alpha\Sigma$, and therefore
+\begin{equation}\label{eq:ball}
+\limsup_{t\to\infty}\nm{\uu(t)}^2\le C_1\alpha\Sigma ,
+\end{equation}
+with $C_1$ depending on $U$ and $\nE$ only. This step uses nothing about $K$. It holds for every flow of our class.
+
+\smallskip
+\emph{Step 2: small solutions decay, and the radius does not depend on $\nu$.} Let
+\begin{equation}
+P\uu=\int_0^1E_\nu(t)^*E_\nu(t)\uu\dd t .
+\end{equation}
+$P$ is symmetric and nonnegative, $\nm{P\uu}\le e^M\nm{\uu}$, and by Lemma~\ref{lem:linear}, for $\nu\ge\frac12\nE$,
+\[\nm{\nabla P\uu}\le\int_0^1C_\nu(1)\,t^{-1/2}e^{M/2}\dd t\;\nm{\uu}\le C_P\nm{\uu} .\]
+So $P$ maps $H$ into $V$ and, being symmetric, $V'$ into $H$. In particular $\ip{\uu}{P\uu}$ is continuous along weakly continuous functions of time. Moreover
+\begin{equation}\label{eq:P}
+2\Rey\ip{L_\nu\uu}{P\uu}=\int_0^1\tfrac{\dd}{\dd t}\nm{E_\nu(t)\uu}^2\dd t=\nm{E_\nu(1)\uu}^2-\nm{\uu}^2\le-(1-\theta)\nm{\uu}^2,
+\end{equation}
+first for $\uu$ in the domain of $L_\nu$ and then, both sides being continuous there, for all $\uu\in V$. For a solution $\uu$ the function $\ip{\uu}{P\uu}$ is absolutely continuous with derivative $2\ip{\partial_t\uu}{P\uu}$. (Smooth $\uu$ in time. Then $\partial_t\uu_n\to\partial_t\uu$ in $L^{4/3}(V')$ and $P\uu_n\to P\uu$ in $L^4(V)$ on bounded intervals, because $\uu_n\to\uu$ in $L^4(H)$.) Consider
+\begin{equation}
+W=\nm{\uu}^2+\ip{\uu}{P\uu},\qquad\nm{\uu}^2\le W\le C_2\nm{\uu}^2,\quad C_2=1+e^M .
+\end{equation}
+From $G_\nu=(\nu/\nE)G_{\nE}+(1-\nu/\nE)\ip{U'u}{v}$ we get $-2G_\nu(\uu)\le e_\nu\nm{\uu}^2$ with $e_\nu=(1-\nu/\nE)M$. We combine this with~\eqref{eq:G}, with weights $1-\sigma$ and $\sigma\in(0,1]$:
+\[
+-2G_\nu(\uu)\le-2\sigma\nu\nm{\nabla\uu}^2+(\sigma M+e_\nu)\nm{\uu}^2 .
+\]
+Choose $\sigma$ with $\sigma M\le\frac14(1-\theta)$, and let $\nu$ be so close to $\nE$ that $\nu\ge\frac12\nE$, \eqref{eq:contract} holds and $e_\nu\le\frac14(1-\theta)$. Then between good times $s$ and all $t\ge s$
+\begin{equation}\label{eq:W}
+W(t)-W(s)\le\int_s^t\Big[-2\sigma\nu\nm{\nabla\uu}^2-\tfrac12(1-\theta)\nm{\uu}^2+2\ip{\uu}{(\uu\cdot\nabla)P\uu}\Big]\dd t' .
+\end{equation}
+The nonlinear term does no work in the energy, but it does work in $\ip{\uu}{P\uu}$. By~\eqref{eq:lady} and Poincar\'e's inequality
+\begin{equation}\label{eq:cubic}
+|\ip{\uu}{(\uu\cdot\nabla)P\uu}|\le\nm{\uu}_{L^4}^2\nm{\nabla P\uu}\le C\nm{\uu}^{1/2}\nm{\nabla\uu}^{3/2}\,C_P\nm{\uu}\le C_3\nm{\uu}\nm{\nabla\uu}^2 .
+\end{equation}
+Let $r_0=\sigma\nE/(2C_3)$. While $\nm{\uu}\le r_0$ the bracket in~\eqref{eq:W} is at most $-\kappa W$ with $\kappa=(1-\theta)/(2C_2)$.
+
+\smallskip
+\emph{Claim: if $\nm{\uu(t_0)}\le r_1:=r_0/(2\sqrt{C_2})$ at a good time $t_0$, then $\nm{\uu(t)}\le r_0$ for all $t\ge t_0$, and $\uu\to0$ exponentially.} The norm of a weak solution need not be continuous in time, but it cannot jump far up: $\nm{\uu(t)}^2\le4\nm{\uu(s)}^2$ for good $s$ and $s\le t\le s+\tau$, $\tau=(\ln4)/M$. Let $t^*$ be the supremum of all $t$ such that $\nm{\uu}\le r_0$ on $[t_0,t]$. Then $t^*\ge t_0+\tau$. Suppose $t^*<\infty$. On $[t_0,t^*)$ we have $\nm{\uu}^2\le W\le W(t_0)\le C_2r_1^2=\frac14r_0^2$. Take a good time $s<t^*$ with $t^*-s<\tau$. Then $\nm{\uu}\le r_0$ up to the time $s+\tau>t^*$, a contradiction. So $t^*=\infty$, and $W$ satisfies~\eqref{eq:gronwall} with $b=0$. Lemma~\ref{lem:gronwall} gives $W(t)\le W(t_0)e^{-\kappa(t-t_0)}$. With $t_0=0$ this is also Lyapunov stability: $\nm{\uu(0)}\le\delta\le r_1$ implies $\nm{\uu(t)}^2\le C_2\delta^2$.
+
+\smallskip
+\emph{Conclusion.} The radius $r_1$ does not depend on $\nu$ near $\nE$, while the ball~\eqref{eq:ball} shrinks with $\alpha$. Choose $\alpha$ so small that Step~2 applies to all $\nu\in[(1-\alpha/4)\nE,\nE]$ and $C_1\alpha\Sigma<r_1^2$. For these $\nu$ every solution is in the ball of radius $r_1$ from some time on, in particular at a good time, and tends to $0$. Hence $R_G\ge R_E/(1-\alpha/4)>R_E$.\hfill\qed
+
+\begin{remark}
+Theorem~\ref{thm:iff} turns every proof of linear stability slightly above $R_E$ into a proof of global stability slightly above $R_E$. For plane Couette flow, which is linearly stable at every Reynolds number~\cite{Romanov1973}, it gives $R_G>R_E$ at once. If $L_\nu$ is symmetric, on the other hand, as in thermal convection, both limits coincide~\cite{Joseph1966,GaldiStraughan1985}.
+\end{remark}
+
+\begin{remark}
+Step~1 alone says that for \emph{every} flow of our class, also for one that becomes linearly unstable at $R_E$, everything that survives just above $R_E$ in a given box is weak: its energy is $O(R-R_E)$. Turbulence of finite strength cannot start at the energy limit.
+\end{remark}
+\begin{remark}[fixed flux]\label{rem:flux}
+If the flux along $x$ is prescribed instead of the pressure gradient, the condition $\int u=0$ is added to the definitions of $H$ and $V$, and an unknown mean pressure gradient acts on the disturbance. It drops out of~\eqref{eq:mean} if $\int g=0$. For this take $g=c_d(U-\text{const})$ with the right constant. Nothing else changes. Theorems~\ref{thm:periods} and~\ref{thm:numbers} hold for fixed flux as well, because all test fields in their proofs have zero flux along $x$ (in Theorem~\ref{thm:numbers} $h$ is odd). Theorem~\ref{thm:pipe} is for a prescribed pressure gradient: its shift $h$ has a flux.
+\end{remark}
+
+\section{Shear flows and rotating shear flows}\label{sec:shear}
+
+\begin{theorem}\label{thm:shear}
+Let $U'\ne0$ at one wall at least, and let $\frac12U'-q$ be not identically zero. Then $R_G>R_E$, for every choice of the periods. In particular this holds for pipe flow, for plane Couette and plane Poiseuille flow, for every channel flow with $q=0$ and $U'\neq0$ at a wall, and for plane Couette flow at every rotation number $q\ne\frac12$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:iff} it is enough to show that $K$ contains no eigenvector of $A$. For real $\omega$ the space $\{\ff\in K:A\ff=\ii\omega\ff\}$ has finite dimension and is invariant under shifts along the homogeneous directions. If it is not $\{0\}$, it contains a single Fourier mode: $\ff=(u,v,w)(y)\,e^{\ii(ax+bz)}$ in the channel, $\ff=(u,v,w)(r)\,e^{\ii(ax+m\vartheta)}$ in the pipe. The wavenumbers are not both zero, because a field that depends on $y$ (on $r$) only has $v=0$ and $G_{\nE}=\nE\nm{\nabla\ff}^2>0$. In the pipe we write $b(r)=m/r$. Put
+\[
+k^2=a^2+b^2,\qquad e=\tfrac12U'-q,\qquad s=\omega+aU .
+\]
+Then $A\ff=\ii\omega\ff$ reads, with a pressure $p$,
+\begin{equation}\label{eq:Af}
+\ii su+ev=-\ii ap,\qquad\ii sv-eu=-p',\qquad\ii sw=-\ii bp,\qquad\ii au+v'+\big[\tfrac vr\big]+\ii bw=0,
+\end{equation}
+where the term in brackets is present in the pipe only. ($A$ contains no derivative but $U\partial_x$, so no curvature terms appear.) We multiply the last equation by $s$ and insert $su=-ap+\ii ev$ and $sw=-bp$ from the first and the third, and then use the second:
+\begin{equation}\label{eq:vp}
+sv'=\big(ae-\big[\tfrac sr\big]\big)v+\ii k^2p,\qquad sp'=\ii(e^2-s^2)v-aep .
+\end{equation}
+For a single mode $S\ff=0$ is a linear system of ordinary differential equations for the six functions $u$, $u'$, $w$, $w'$, $v$ and $\pi$, where $\pi$ is its own pressure. The coefficients are smooth on $[-1,1]$, in the pipe on $(0,1]$. So $\ff$ is smooth up to the wall. If $\ff=0$ on an interval, then $a\pi=b\pi=0$ there, hence $\pi=0$, all six functions vanish at a point, and $\ff=0$ everywhere. It remains to find an interval on which $\ff$ vanishes. We look at a wall where $U'\ne0$ and let $\tau$ be the coordinate $y$ (or $r$) measured from it.
+
+\emph{Case 1: $s\ne0$ at the wall.} At the wall $u=v=w=0$, so $ap=bp=0$ by~\eqref{eq:Af}, and $p=0$. The system~\eqref{eq:vp} is regular near the wall and has zero data there. So $v=p=0$, and then $u=w=0$, near the wall.
+
+\emph{Case 2: $a\ne0$ and $s=0$ at the wall.} Let $U_1$, $e_1$, $b_1$, $k_1$ be the values of $U'$, $e$, $b$, $k$ at the wall. Then $s=aU_1\tau+O(\tau^2)$, and $X=(v,p)$ is smooth up to $\tau=0$, because $p=-(su-\ii ev)/a$. Equation~\eqref{eq:vp} becomes
+\begin{equation}\label{eq:wall}
+\tau X'=(N+O(\tau))X,\qquad N=\frac1{aU_1}\begin{pmatrix}ae_1&\ii k_1^2\\ \ii e_1^2&-ae_1\end{pmatrix},\qquad\operatorname{tr}N=0,\quad\det N=\frac{b_1^2e_1^2}{(aU_1)^2}\ge0 .
+\end{equation}
+So the eigenvalues of $N$ are $\pm\ii\sqrt{\det N}$, with real part $0$. Suppose $X=X_j\tau^j+O(\tau^{j+1})$ with $X_j\ne0$. The leading terms give $jX_j=NX_j$, so $j=0$ and $NX_0=0$. But $v=0$ at the wall, so $X_0=(0,p_0)$, and the first line of $NX_0=0$ is $k_1^2p_0=0$. This is a contradiction. So $X$ vanishes to every order at $\tau=0$. On the other hand $|X'|\le(C/|\tau|)|X|$ gives $|X(\tau)|\le|X(\tau')|\,|\tau/\tau'|^C$ for $|\tau'|<|\tau|$, and the right side tends to $0$ with $\tau'$. So $X=0$ near the wall. There $su=\ii ev-ap=0$, $sw=0$, and $s\ne0$ for $\tau\ne0$, so $\ff=0$.
+
+\emph{Case 3: $a=0$, $\omega=0$.} Then $b\ne0$ and $s=0$ everywhere, and~\eqref{eq:Af} gives $p=0$, $ev=0$, $eu=0$. On an interval where $e\ne0$ we get $u=v=0$, and then $bw=0$. So $\ff=0$ there.
+
+If $a=0$ and $\omega\ne0$, then $s=\omega\ne0$, which is Case~1.
+\end{proof}
+
+The proof shows that no critical field of the energy method can be a neutral wave. For plane Couette and plane Poiseuille flow Barletta and Mulone~\cite{BarlettaMulone2024} inferred this from the known gap between the two limits; here the gap is the conclusion. In a critical layer at the wall, where a neutral wave would travel with the wall, the logarithmic oscillation with exponent $\pm\ii\sqrt{\det N}$ is incompatible with smoothness, and away from the wall uniqueness for the differential equation does the rest.
+
+\paragraph{Rotating plane Couette flow.} Let $U=y$. The energy limit does not depend on $q$, because the Coriolis force does no work. The linear limit does. For disturbances that do not vary along the stream and $0<q<1$ the scaling $u\to\sqrt{q/(1-q)}\,u$ makes the linear operator symmetric. Over these fields the linear limit is therefore exactly
+\begin{equation}\label{eq:rot}
+\frac{R_E^{(0)}}{2\sqrt{q(1-q)}},
+\end{equation}
+with $R_E^{(0)}$ the energy limit over the same fields; outside $0<q<1$ they are linearly stable. This is the classical analogy with thermal convection~\cite{Lezius1976}. For these disturbances the curve~\eqref{eq:rot} is also the limit of stability for all sizes~\cite{KaiserVonWahl1996}, because the nonlinear term then conserves the energies of $u$ and of $(v,w)$ separately. At $q=\frac12$ both limits coincide, a fact that goes back to Busse~\cite{Busse1970} and to Joseph and Munson~\cite{JosephMunson1970}. The question left open is that of three-dimensional disturbances. Theorems~\ref{thm:iff} and~\ref{thm:shear} complete the picture (Figure~\ref{fig:rot}):
+
+\begin{theorem}\label{thm:rot}
+Let $U=y$. For $q\ne\frac12$, $R_G>R_E$. For $q=\frac12$, $R_G=R_E$ if and only if $K$ contains a field, not zero, that does not depend on $x$.
+\end{theorem}
+\begin{proof}
+For $q\ne\frac12$ this is Theorem~\ref{thm:shear}. Let $q=\frac12$. Then $e=0$ and $A\ff=-\PH[U\partial_x\ff]=0$ for a field that does not depend on $x$, and Theorem~\ref{thm:iff} gives $R_G=R_E$. If $K$ has no such field, all its modes have $a\ne0$. Cases~1 and~2 of the previous proof, which make no use of $e$, exclude an eigenvector.
+\end{proof}
+Over all periods the smallest energy limit of plane Couette flow belongs to a field that does not depend on $x$; Busse~\cite{Busse1972} proved this under a condition on three computed numbers (see also~\cite{Rajkotia2025}). In a very narrow box, on the other hand, the critical fields are two-dimensional waves, on which the rotation has no effect, and $R_G>R_E$ also at $q=\frac12$. So the energy method can be exact at one rotation rate only, $q=\frac12$, and there it is exact precisely in those boxes whose critical fields include one that does not vary along the stream.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.74\textwidth,height=0.46\textwidth,xmin=0,xmax=1,ymin=0.7,ymax=2.2,xlabel={rotation number $q$},ylabel={$R/R_E$},
+ axis on top,xtick={0,0.25,0.5,0.75,1},ytick={1,1.5,2},tick label style={font=\small},label style={font=\small}]
+\addplot[name path=lin,domain=0.03:0.97,samples=241,very thick,blue!60!black]{1/(2*sqrt(x*(1-x)))};
+\addplot[name path=top,draw=none,domain=0.03:0.97]{2.2};
+\addplot[name path=en,domain=0:1,thick,black]{1};
+\addplot[name path=bot,draw=none,domain=0:1]{0.7};
+\addplot[blue!12] fill between[of=lin and top,soft clip={domain=0.055:0.945}];
+\addplot[black!10] fill between[of=en and bot];
+\addplot[only marks,mark=*,mark size=2.2pt] coordinates{(0.5,1)};
+\node[font=\small] at (axis cs:0.5,1.72) {linearly unstable};
+\node[font=\small] at (axis cs:0.5,0.84) {globally stable: energy method};
+\node[font=\small,align=center] at (axis cs:0.115,1.16) {stable\\[-1pt]beyond $R_E$};
+\node[font=\small,align=center] at (axis cs:0.885,1.16) {stable\\[-1pt]beyond $R_E$};
+\end{axis}
+\end{tikzpicture}
+\caption{Plane Couette flow rotating about the spanwise axis, periods such that the critical energy field does not vary along the stream. The energy limit (horizontal line) does not depend on the rotation number $q$. The curve is the linear limit~\eqref{eq:rot} of streamwise-independent disturbances. The two touch at $q=\frac12$. By Theorem~\ref{thm:rot} this is the only rotation number at which the energy limit is the limit of global stability; at every other one global stability extends beyond the line, by an amount that the theorem does not give.}
+\label{fig:rot}
+\end{figure}
+
+\paragraph{A field that can be checked by hand.} Which value is the energy limit of plane Couette flow has been disputed. It has been argued that disturbances which do not vary along the stream cannot gain energy, so that the limit for monotone decay would be Orr's value for two-dimensional waves, $44.3$ in our units~\cite{Falsaperla2022,Mulone2024} (Proposition~3.5 in the version arXiv:2304.11416 of~\cite{Mulone2024}). The field
+\begin{equation}\label{eq:hand}
+u=-2(1-y^2)\cos\tfrac{3z}2,\qquad v=(1-y^2)^2\cos\tfrac{3z}2,\qquad w=\tfrac83\,y(1-y^2)\sin\tfrac{3z}2
+\end{equation}
+is divergence free and zero at both walls. The averages over the box are $-\av{uv}=\frac{16}{35}$ and $\av{|\nabla\uu|^2}=\frac{604}{63}$. The energy identity $\frac{\dd}{\dd t}\frac12\av{|\uu|^2}=-\av{uv}-\frac1R\av{|\nabla\uu|^2}$ is exact for the full equations, so the energy of this field grows at first if and only if $R>\frac{755}{36}=20.972\ldots$ This agrees with the classical limit $20.66$.
+
+\section{One margin for all lengths}\label{sec:periods}
+
+The proof of Theorem~\ref{thm:iff} needs the \emph{total} energy of a disturbance to be small in the end. The total energy that can survive Step~1 grows with the size of the box, so the margin obtained in this way shrinks with it. For a long pipe this would be a poor result. In this section we join the two steps in a single functional that is a sum over places. Each place looks only at its neighbourhood, and the size of the box does not matter.
+
+For two-dimensional plane Couette flow Richards-Smith~\cite{RichardsSmith2026} has recently proved decay for every streamwise period, and on the infinite strip, up to a certified Reynolds number above the two-dimensional energy limit. The functional used there has the same architecture as the one below: the energy plus a local function of filtered fields, which acts through a linear correction where the local amplitude is small and through the transfer of momentum to the mean flow where it is large. We show that this architecture works in three dimensions, for every flow of Theorem~\ref{thm:shear} whose energy problem satisfies the two conditions (H1) and (H2) below, and that near $R^*$ nothing has to be computed beyond the linear energy problem.
+
+\paragraph{Setting.} We call $X=(x,z)$ in the channel, and $X=x$ in the pipe, the long directions; $\Omega$ is the cross-section, $[-1,1]$ or the unit disc. Wavevectors are $k=(a,b)\in\R^2$ in the channel and $k=(a,m)$, $a\in\R$, $m$ an integer, in the pipe, and $k\cdot X$ stands for $ax+bz$ or $ax+m\vartheta$. Let $V_k$ be the space of divergence-free fields $\ff(y)e^{\ii k\cdot X}$ (or $\ff(r)e^{\ii k\cdot X}$) that vanish at the walls, with norms over $\Omega$, and
+\begin{equation}
+n(k)=\max_{V_k}\frac{-\ip{U'u}{v}}{\nm{\nabla\uu}^2},\qquad \nu^*=\frac1{R^*}=\sup_{k\ne0}n(k).
+\end{equation}
+$R^*$ is the smallest energy limit over all periods, and the energy limit of the infinite channel or pipe. We assume:
+\begin{itemize}[nosep]
+\item[(H1)] The maximum $\nu^*$ is attained on a finite set $\mathcal K=-\mathcal K$ that does not contain $0$, and at each $k_c\in\mathcal K$ it is a simple eigenvalue.
+\item[(H2)] No three elements of $\mathcal K$, repetition allowed, add up to zero.
+\end{itemize}
+Both are statements about the linear energy problem only. For plane Couette and plane Poiseuille flow $\mathcal K=\{(0,\pm b_c)\}$ with $b_c\approx1.558$ and $b_c\approx2.044$, and for pipe flow $\mathcal K=\{(\pm a_c,\pm1)\}$ with $a_c\approx1.082$. In all three cases (H2) is obvious, because a sum of three numbers $\pm b_c$ (or $\pm1$) is not zero. For which flows (H1) is proved is said at the end of the section.
+
+\begin{theorem}\label{thm:periods}
+Let $U$ and $q$ be as in Theorem~\ref{thm:shear}, and assume (H1) and (H2). There are $\delta_*>0$ and $\lambda_0>0$, depending on $U$ and $q$ only, such that for $R\le R^*+\delta_*$ and for \emph{all} periods every solution satisfies
+\begin{equation}\label{eq:decay}
+\nm{\uu(t)}\le2e^{-\lambda_0t}\nm{\uu(0)}\qquad\text{for all }t\ge0,
+\end{equation}
+whatever the size of $\uu(0)$. So $R_G\ge R^*+\delta_*$ for all periods. The same holds in the infinite channel and in the infinite pipe for disturbances of finite energy.
+\end{theorem}
+
+The energy may grow at first, but never by more than a factor $4$, and the rate of decay depends neither on the size of the disturbance nor on the length of the pipe. For $\nu>\nu^*+\delta$, $\delta>0$ fixed, the energy method alone gives~\eqref{eq:decay} with a rate of at least $\lambda\delta$. So it is enough to find a $\delta$ such that the theorem holds for $|\nu-\nu^*|\le\delta$. $C$ and $c$ denote positive constants that depend on $U$ and $q$ only. Integrals over $X$ without a domain extend over all of $\R^2$ or $\R$, with $\uu$ continued periodically; $B$ is the box of periods in $X$.
+
+\paragraph{Splitting the disturbance.} Write $\mathcal K=\{\pm k_1,\dots,\pm k_p\}$. For small $\kappa$ (in the pipe a change of the axial wavenumber only) let $\ff_j^\kappa$ be the critical field at $k_j+\kappa$, that is, the maximizer in the definition of $n(k_j+\kappa)$, normalized by $\nm{\nabla(\ff_j^\kappa e^{\ii(k_j+\kappa)\cdot X})}=1$ on $\Omega$. Near every $k_c\ne0$ the spaces $V_k$ can be identified with $V_{k_c}$ by explicit linear maps that depend real-analytically on $k$ (in the pipe on $a$, at fixed $m$): in the channel keep $v$ and the horizontal component perpendicular to the wavevector, and rescale the component along it; in the pipe, at fixed $m$, add a multiple of $ru$ to $w$ if $m\ne0$, and rescale $u$ if $m=0$. In the fixed space the forms of production and dissipation are real-analytic in $k$, and the dissipation forms are uniformly equivalent. So a simple largest eigenvalue depends real-analytically on $k$~\cite{Kato}, and with a suitable choice of its phase so does $\ff_j^\kappa$. We write $\ff_j$ for $\ff_j^0$. Let $\hat A_j(\kappa)$ be the coefficient of $\uu$ along $\ff_j^\kappa$ at the wavevector $k_j+\kappa$, $|\kappa|<\kappa_0$, in the inner product $\ip{\nabla\cdot}{\nabla\cdot}$. Since $\ip{\nabla\ff}{\nabla\uu}=\ip{\St\ff}{\uu}$ and $\ff_j^\kappa$ is smooth, this is defined for all $\uu\in H$, and $\nm{A_j}\le C\nm{\uu}$ for the slowly varying amplitude $A_j(X)$ with these Fourier coefficients. In a periodic box $A_j$ is in general only periodic up to a phase factor, because $k_j$ need not be a wavevector of the box; $|A_j|$ and all quantities that are integrated over $B$ below are periodic. Then
+\begin{equation}\label{eq:split}
+\uu=\sum_j\big(A_j(X)\,\ff_j\,e^{\ii k_j\cdot X}+\text{c.c.}\big)+\mathbf q .
+\end{equation}
+Near $k_c\in\mathcal K$ the function $n$ is real-analytic, and $k_c$ is an isolated zero of $\nu^*-n\ge0$. By {\L}ojasiewicz's inequality~\cite{Lojasiewicz} there are an integer $P\ge1$ and $c_0>0$ with
+\begin{equation}\label{eq:order}
+\nu^*-n(k_c+\kappa)\ge c_0|\kappa|^{2P}\qquad\text{for small }\kappa\text{ and all }k_c\in\mathcal K .
+\end{equation}
+In all examples below $P=1$; the reader may think of this case.
+
+The rest $\mathbf q$ contains three things: all other wavevectors, the complement of $\ff_j^\kappa$ at the wavevectors near $k_j$, and the difference of $\ff_j^\kappa$ and $\ff_j$, which is at most $C|\kappa||\hat A_j(\kappa)|$. Let $|A|^2=\sum|A_j|^2$ and $\mathcal D=\nm{\nabla_XA}^2+\nm{\nabla\mathbf q'}^2$, where $\mathbf q'$ is the first two parts of $\mathbf q$. Then $\nm{\mathbf q}^2\le C\mathcal D$. Different wavevectors are orthogonal, and at each of them the form $G_{\nu^*}$ splits along $\ff_j^\kappa$ and its complement. By~\eqref{eq:order}, by the gap to the second eigenvalue near $\pm k_j$, and because $n(k)\to0$ for $k\to0$ and for $|k|\to\infty$, $G_{\nu^*}(\uu)$ is at least $c\,\mathcal D_P$, where $\mathcal D_P$ is $\mathcal D$ with $|\kappa|^{2P}|\hat A_j(\kappa)|^2$ in the place of $|\kappa|^2|\hat A_j(\kappa)|^2$. Let $\eta\in(0,1)$ be a small number, and
+\[
+\varpi=\eta^{P-1}\le1,\qquad\delta=\eta^P .
+\]
+Since $|\kappa|^2\le\eta+|\kappa|^{2P}/\varpi$, we have $\mathcal D\le\eta\nm A^2+\mathcal D_P/\varpi$. Moreover $G_\nu\ge G_{\nu^*}-|\nu-\nu^*|\nm{\nabla\uu}^2$ and $\nm{\nabla\uu}^2\le C(\nm A^2+\mathcal D)$, and $\delta/\varpi=\eta$ is small. So
+\begin{equation}\label{eq:gap}
+G_\nu(\uu)\ge c_1\varpi\,\mathcal D-C\delta\nm{A}^2\qquad\text{for }|\nu-\nu^*|\le\delta .
+\end{equation}
+(For $|k|\to\infty$: $|\ip{U'u}{v}|\le\frac12M\nm{\uu}^2$, while $\nm{\nabla\uu}^2\ge(a^2+b^2)\nm{\uu}^2$, in the pipe $\ge(a^2+\max(|m|-1,0)^2)\nm{\uu}^2$, since the Cartesian components have the angular numbers $m$ and $m\pm1$ and $r\le1$. For $k\to0$ the divergence condition gives $\nm v\le C|k|\nm{\uu}$.) So the energy loses control of the disturbance only where it looks like a critical field with constant amplitude. Two local quantities take care of this case, one for small and one for large amplitudes.
+
+\paragraph{First quantity: the local amplitude.} Fix $j$ and let $\ff=\ff_je^{\ii k_j\cdot X}$. With $S$ and $A$ from~\eqref{eq:SA}, formed with $\nu^*$, we have $S\ff=0$ and $L\ff=A\ff=\ii\omega_j\ff+\mathbf g$ with $\ip{\ff}{\mathbf g}=0$ and $\omega_j$ real. By the proof of Theorem~\ref{thm:shear}, which holds for every real wavevector, $\mathbf g\ne0$. Choose a smooth field $\tilde{\mathbf g}\in V_{k_j}$ close to $\mathbf g$ in $L^2(\Omega)$ with $\ip{\tilde{\mathbf g}}{\ff}=0$ and $\Rey\ip{\tilde{\mathbf g}}{\mathbf g}>0$, and put $\boldsymbol\psi_j=(\ff-\tilde{\mathbf g})/\nm{\ff}^2$. Then on $\Omega$
+\begin{equation}\label{eq:psi}
+\ip{\boldsymbol\psi_j}{\ff}=1,\qquad\Rey\ip{\boldsymbol\psi_j}{L\ff}=-\mu_j<0 .
+\end{equation}
+The test field $\boldsymbol\psi_j$ measures the amplitude of a critical field, and measured in this way the amplitude decays at a rate $\mu_j$, because the linear flow turns $\ff$ out of the critical direction.
+
+Let $\zeta(X)$ be a real, even, rapidly decreasing function with $\int\zeta=1$ whose Fourier transform vanishes outside a ball around $0$. The ball is chosen so small that it contains none of the nonzero ones among the vectors $\pm k_i$, $\pm k_i\pm k_j$ and $\pm k_i\pm k_j\pm k_l$; in the pipe this refers to their axial components, and vectors with vanishing axial but nonzero angular component are taken care of by the average over $\vartheta$. There are test fields
+\begin{equation}
+\boldsymbol\Phi_j(X;X_0)=\zeta(X-X_0)\,\boldsymbol\psi_j+\text{(terms with first derivatives of }\zeta),
+\end{equation}
+which are smooth, divergence free and zero at the walls. In the pipe one adds $\frac{\ii}{m}\,\zeta'(x-X_0)\,\psi_{j,x}\,r\mathbf e_\vartheta$ if $m\ne0$, and $-\zeta'(x-X_0)\,\frac1r\int_0^r\psi_{j,x}\,r'\dd r'\,\mathbf e_r$ if $m=0$; the latter vanishes at the wall, because for $m=0$, $a\ne0$ the flux of $\boldsymbol\psi_j$ through the cross-section is zero. In the channel $\boldsymbol\psi_j$ is the curl of a field $\boldsymbol\Psi e^{\ii k_j\cdot X}$ with $\boldsymbol\Psi=0$ at both walls, and one takes $\boldsymbol\Phi_j=\operatorname{curl}(\zeta\boldsymbol\Psi e^{\ii k_j\cdot X})$. To find $\boldsymbol\Psi$, write $\psi_x,\psi_y,\psi_z$ for the components of $\boldsymbol\psi_j$ without the factor $e^{\ii k_j\cdot X}$ and start with $\Psi_x=-\int_{-1}^y\psi_z$, $\Psi_y=0$, $\Psi_z=\int_{-1}^y\psi_x$. At $y=1$ the condition $\psi_y=0$ says $b\Psi_x=a\Psi_z$, so $(\Psi_x,\Psi_z)$ is there a multiple of $(a,b)$, and it is removed by subtracting $\nabla(\chi_1(y)e^{\ii k_j\cdot X})$ with $\chi_1(-1)=0$, $\chi_1'(\pm1)=0$ and a suitable value $\chi_1(1)$. Let
+\begin{equation}
+a_j(X_0)=\int\uu\cdot\overline{\boldsymbol\Phi_j(\cdot\,;X_0)},\qquad\varrho(X_0)=\Big(\sum_j|a_j(X_0)|^2\Big)^{1/2} .
+\end{equation}
+
+\paragraph{Second quantity: the local momentum.} Let $h$ be a smooth function of $y$ (of $r$), zero at the walls, with $\int_\Omega h=0$ and $\Rey\ip{h'f_x}{f_y}\le-c<0$ for all $\ff=\ff_j$, where $f_y$ is the component normal to the wall. Such a function is obtained as in Lemma~\ref{lem:shift}. Let $\eta_d$ be a smooth cut-off, $0$ at the walls and $1$ at distances larger than $d$ from them, with $|\eta_d'|\le2/d$, and let $h=\eta_d(U-C_d)$ with the constant $C_d=\int_\Omega\eta_dU/\int_\Omega\eta_d$, which is bounded. For a critical field $\Rey\ip{U'f_x}{f_y}=-\nu^*\nm{\nabla\ff}^2$, and the estimate of the layer in the proof of Lemma~\ref{lem:shift} gives $|\ip{(h'-U')f_x}{f_y}|\le\frac14\nu^*\nm{\nabla\ff}^2$ for small $d$. So $\Rey\ip{h'f_x}{f_y}\le-\frac34\nu^*$ with our normalization. In the channel let $\Xi'=h$, $\Xi(\pm1)=0$, and
+\begin{equation}
+\boldsymbol\Theta(X;X_0)=\big(\zeta h,\,-\partial_x\zeta\,\Xi,\,0\big),\qquad I(X_0)=\int\uu\cdot\boldsymbol\Theta(\cdot\,;X_0),
+\end{equation}
+with $\zeta$ at $X-X_0$. In the pipe the radial component is $-\zeta'\,\frac1r\int_0^rh\,r'\dd r'$. $\boldsymbol\Theta$ is divergence free and vanishes at the walls. $I$ is the momentum near $X_0$, weighted with $h$.
+
+\paragraph{How they evolve.} For $w(Y)=(1+|Y|)^{-n}$ with a large $n$ let
+\begin{equation}
+d(X_0)^2=\int w(X-X_0)\Big[|A(X)-A(X_0)|^2+\int_\Omega|\mathbf q|^2\Big]\dd X .
+\end{equation}
+This measures how far $\uu$ is from a critical disturbance of constant amplitude near $X_0$. Since $\int_B|A(X_0+Y)-A(X_0)|^2\dd X_0\le|Y|^2\nm{\nabla_XA}^2$,
+\begin{equation}\label{eq:dD}
+\int_Bd(X_0)^2\dd X_0\le C\mathcal D .
+\end{equation}
+Near $X_0$ write $\uu=\mathbf F+\mathbf d$, where $\mathbf F=\sum_j(A_j(X_0)\ff_je^{\ii k_j\cdot X}+\text{c.c.})$ has frozen amplitudes. Then $\int w\int_\Omega|\mathbf d|^2\le Cd^2$. For every smooth, divergence-free test field $\boldsymbol\Phi$ that vanishes at the walls
+\begin{equation}\label{eq:test}
+\frac{\dd}{\dd t}\int\uu\cdot\boldsymbol\Phi=\int\big(\nu\uu\cdot\Delta\boldsymbol\Phi+U\uu\cdot\partial_x\boldsymbol\Phi-(U'-q)v\,\Phi_x-qu\,\Phi_y+u_iu_l\partial_l\Phi_i\big).
+\end{equation}
+There is no pressure in this identity. We insert $\boldsymbol\Phi_j$ and $\boldsymbol\Theta$. In integrals of $\mathbf F$ or $\mathbf F\otimes\mathbf F$ against $\zeta$ or its derivatives, times harmonics, only the harmonic $0$ survives, and derivatives of $\zeta$ integrate to $0$. For $\boldsymbol\Phi_j$ the linear terms on $\mathbf F$ give $\ip{\boldsymbol\psi_j}{L_\nu\ff_j}A_j$, and $L_\nu-L=O(\delta)$ on $\ff_j$; the quadratic terms have the harmonics $\pm k_i\pm k_l-k_j$, which are never zero by (H2). For $\boldsymbol\Theta$ the linear terms have the harmonics $\pm k_j$, not zero, and the quadratic terms leave $2\sum_j|A_j|^2\Rey\ip{h'f_x}{f_y}$. The test fields and their first and second derivatives decrease faster than $w$, so all terms with $\mathbf d$ are at most $C(d+|A|d+d^2)$. With $|A|=|A(X_0)|$ this gives
+\begin{equation}
+a_j=A_j+O(d),\qquad I=O(d),\qquad\varrho\le|A|+Cd,
+\end{equation}
+and, with $\mu=\min\mu_j$,
+\begin{equation}\label{eq:local}
+\begin{aligned}
+\dot\varrho&\le-\mu\varrho+C(\delta\varrho+d+\varrho d+d^2),&\qquad|\dot\varrho|&\le C(\varrho+d+\varrho d+d^2),\\
+\dot I&\le-c_2\varrho^2+C(d+\varrho d+d^2),&|\dot I|&\le C(\varrho^2+d+d^2).
+\end{aligned}
+\end{equation}
+In a periodic box the test fields are replaced by the sums of their translates, which are admissible periodic test fields. The right side of~\eqref{eq:test} is then bounded on bounded time intervals for a Leray--Hopf solution, by a constant that depends on the solution. So $a_j$, $\varrho$ and $I$ are Lipschitz continuous in time on such intervals, and~\eqref{eq:local} holds for almost all $t$. The two inequalities on the left are the two mechanisms: small amplitudes decay by the linear flow, large amplitudes change the mean momentum.
+
+\paragraph{The functional.} Let $\chi$ be smooth and increasing, $\chi=0$ on $[0,1]$, $\chi=1$ on $[2,\infty)$. With small parameters $\gamma,m_0,\eps\in(0,1)$ put $\sigma(I)=(m_0^2+I^2)^{1/2}$, $g_0(0)=0$, $g_0'(\varrho)=\min(\eps\varrho,4\eps m_0)$ and
+\begin{equation}\label{eq:functional}
+\mathcal V(\uu)=\tfrac12\nm{\uu}^2+\int_B\Gamma\big(\varrho(X_0),I(X_0)\big)\dd X_0,\qquad\Gamma(\varrho,I)=g_0(\varrho)+\gamma\,I\,\chi\big(\varrho/\sigma(I)\big).
+\end{equation}
+Where the local amplitude is small, $\Gamma=\frac\eps2\varrho^2$. Where it is large, $\Gamma$ is essentially $\gamma I$, the local form of the shifted profile. The decisive point is that $\Gamma$ grows only linearly: its first derivatives are bounded by small numbers, so the cubic terms that it produces are quadratic in $\uu$ with small coefficients, for disturbances of any size. Let $1_T$ be the indicator of the transition region $\sigma\le\varrho\le2\sigma$. Then
+\begin{equation}\label{eq:gammader}
+\partial_\varrho\Gamma=g_0'+z_1,\quad|z_1|\le C\gamma\tfrac{|I|}\sigma1_T,\qquad\partial_I\Gamma=\gamma\chi+z_2,\quad|z_2|\le C\gamma\tfrac{I^2}{\sigma^2}1_T,\qquad\chi=0\text{ for }\varrho<\sigma .
+\end{equation}
+
+\paragraph{The estimate.} By~\eqref{eq:dD}, $\int_B(d^2+I^2)\le C\mathcal D$, and $\nm A^2\le2\int_B\varrho^2+C\int_Bd^2$. So~\eqref{eq:energy} and~\eqref{eq:gap} give, for small $\eta$ and in the integrated sense,
+\begin{equation}\label{eq:dV}
+\frac{\dd\mathcal V}{\dd t}\le-\frac{c_1\varpi}2\mathcal D+\int_B\mathcal E\dd X_0,\qquad\mathcal E=-c_3\varpi(d^2+I^2)+C\delta\varrho^2+\partial_\varrho\Gamma\,\dot\varrho+\partial_I\Gamma\,\dot I .
+\end{equation}
+(The part $C\delta\int d^2$ of $C\delta\nm A^2$ is absorbed, because $\delta/\varpi=\eta$ is small.) We insert~\eqref{eq:local} and~\eqref{eq:gammader} and use $2xy\le x^2+y^2$ with suitable weights. For small $\eta$, $\eps/\varpi$ and $\gamma/\varpi$:
+\begin{itemize}[nosep,leftmargin=*]
+\item[(i)] $g_0'\dot\varrho\le-\frac\mu2g_0'\varrho+\frac{c_3}8\varpi d^2+C\varpi^{-1}\eps^2m_0^2\varrho^2\,1_{\varrho>4m_0}$. Here $g_0'd\le\text{small}\cdot\varpi d^2+C\varpi^{-1}g_0'^2$ with $g_0'^2\le\eps\varrho g_0'$, and $g_0'\varrho d\le\text{small}\cdot\varpi d^2+C\varpi^{-1}g_0'^2\varrho^2$ with $g_0'^2\varrho^2\le16\eps m_0^2\,\varrho g_0'$ for $\varrho\le4m_0$ and $=16\eps^2m_0^2\varrho^2$ for $\varrho>4m_0$.
+\item[(ii)] $z_1\dot\varrho\le\frac{c_3}8\varpi(I^2+d^2)+C\varpi^{-1}\gamma^21_T$, because $|z_1|\varrho\le2C\gamma|I|$ on $T$.
+\item[(iii)] $\gamma\chi\dot I\le-c_2\gamma\chi\varrho^2+\frac{c_3}8\varpi d^2+C\varpi^{-1}\gamma^2(1+\varrho^2)1_{\varrho\ge\sigma}$.
+\item[(iv)] $z_2\dot I\le C\gamma I^2+\frac{c_3}8\varpi d^2+C\varpi^{-1}\gamma^21_T$, because $|z_2|\varrho^2\le4C\gamma I^2$ on $T$.
+\end{itemize}
+Together,
+\begin{equation}\label{eq:E}
+\mathcal E\le-\tfrac{c_3}4\varpi(d^2+I^2)-\tfrac\mu2g_0'\varrho-c_2\gamma\chi\varrho^2+C\varrho^2\Big[\delta+\frac{\eps^2m_0^2}\varpi1_{\varrho>4m_0}\Big]+\frac{C\gamma^2}\varpi(1+\varrho^2)1_{\varrho\ge\sigma} .
+\end{equation}
+
+\emph{Choice of the parameters.} Let $\gamma=K_1\delta=K_1\eta^P$, $m_0^2=K\gamma/\varpi=KK_1\eta$ and $\eps=\eps_1\varpi$. For $\varrho\ge\sigma\ge m_0$ we have $\gamma^2/\varpi=\gamma m_0^2/K\le\frac\gamma K\varrho^2$, and $(\gamma^2/\varpi)\varrho^2=K_1\eta\,\gamma\varrho^2\le\frac\gamma K\varrho^2$ for small $\eta$. Moreover $\eps^2m_0^2/\varpi=\eps_1^2K\gamma$. So the last two terms in~\eqref{eq:E} are at most $\epsilon_0\gamma\varrho^2$ with $\epsilon_0=C(1/K_1+\eps_1^2K+2/K)$. Take $K_1$ and $K$ large, then $\eps_1$ small, so that $\epsilon_0$ is as small as we wish, and at last $\eta$ small. Note that $\gamma/\varpi=K_1\eta$ and $\gamma/\eps=K_1\eta/\eps_1$ are then small.
+\begin{itemize}[nosep,leftmargin=*]
+\item If $\varrho\le4m_0$, then $g_0'\varrho=\eps\varrho^2$ and $\epsilon_0\gamma\le\frac14\mu\eps$.
+\item If $\varrho>4m_0$ and $\varrho\ge2\sigma$, then $\chi=1$ and $\epsilon_0\le\frac12c_2$.
+\item If $\varrho>4m_0$ and $\varrho<2\sigma$, then $\sigma>2m_0$, so $I^2=\sigma^2-m_0^2\ge\frac34\sigma^2\ge\frac3{16}\varrho^2$, and $\epsilon_0\gamma\varrho^2\le\frac{c_3}8\varpi I^2$, which is half of the damping of $I$ in~\eqref{eq:E}.
+\end{itemize}
+In all three cases $\mathcal E\le-c\gamma\varrho^2$.
+
+\emph{The integral over $X_0$.} $a_j$ and $I$ are convolutions of $\uu$ with kernels that decrease rapidly, and $d$ is bounded in the same way by $A$ and $\mathbf q$. By Young's inequality
+\begin{equation}\label{eq:young}
+\int_B(\varrho^2+I^2+d^2)\dd X_0\le C\nm{\uu}^2
+\end{equation}
+with a constant that does not depend on the periods. $\partial_\varrho\Gamma$ is at most $C\min(\varrho,1)+C1_T$, $\partial_I\Gamma$ vanishes for $\varrho<m_0$, and $1\le\varrho^2/m_0^2$ on $T$ and on the support of $\partial_I\Gamma$. So~\eqref{eq:local} gives $|\partial_\varrho\Gamma\,\dot\varrho|+|\partial_I\Gamma\,\dot I|\le C(\varrho^2+d^2)$, now with a constant that depends on the parameters. By~\eqref{eq:young} this is integrable over $B$, uniformly on bounded time intervals. Hence, by the pointwise chain rule and Fubini's theorem, $\int_B\Gamma\dd X_0$ is Lipschitz continuous on bounded time intervals and
+\[
+\int_B\Gamma\dd X_0\,\Big|_s^t=\int_s^t\int_B\big(\partial_\varrho\Gamma\,\dot\varrho+\partial_I\Gamma\,\dot I\big)\dd X_0\dd t' .
+\]
+($\Gamma$ is differentiable with Lipschitz derivatives as a function of the $a_j$ and $I$, also at $\varrho=0$.) Together with~\eqref{eq:energy} this shows that~\eqref{eq:dV} holds in the integrated sense between good times $s$ and all $t\ge s$. In the infinite channel or pipe we use the Fourier transform in $X$ instead of the series. The statement concerns every Leray--Hopf solution with~\eqref{eq:energy}, and Poincar\'e's inequality holds because of the walls. The kernels are the same, so~\eqref{eq:young} holds with $\R^2$ or $\R$ in the place of $B$, and nothing else changes.
+
+With $\nm{\uu}^2\le C(\int_B\varrho^2+\mathcal D)$,~\eqref{eq:dV} becomes
+\begin{equation}
+\frac{\dd\mathcal V}{\dd t}\le-\frac{c_1\varpi}2\mathcal D-c\gamma\int_B\varrho^2\dd X_0\le-c'\gamma\nm{\uu}^2 .
+\end{equation}
+
+\emph{Size of $\mathcal V$.} $0\le\int_Bg_0\le\frac\eps2\int_B\varrho^2$, and $\gamma|I|\chi\le\gamma|I|\varrho/m_0\le(\gamma/m_0)(I^2+\varrho^2)$, where $\gamma/m_0=\sqrt{K_1/K}\,\eta^{P-1/2}$ is small. By~\eqref{eq:young} we have $\frac14\nm{\uu}^2\le\mathcal V\le\nm{\uu}^2$ for small parameters. So $\mathcal V$ satisfies~\eqref{eq:gronwall} with $b=0$ and $\kappa=c'\gamma$. Let $\lambda_0=\min(\frac12c'\gamma,\lambda\delta)$. Lemma~\ref{lem:gronwall} gives $\nm{\uu(t)}^2\le4\mathcal V(t)\le4e^{-2\lambda_0t}\mathcal V(0)\le4e^{-2\lambda_0t}\nm{\uu(0)}^2$, and for $\nu>\nu^*+\delta$ the energy method gives the same rate. \hfill\qed
+
+\begin{remark}\label{rem:hyp}
+(H2) enters once, in the first line of~\eqref{eq:local}: a critical disturbance does not feed itself directly. The same proof works in a channel with a fixed spanwise period, with $X=x$ as the only long direction and $R^*$ the smallest energy limit at that spanwise period, if (H1) and (H2) hold for the wavevectors that this period admits; the test fields are again obtained from the vector potential, with $\zeta=\zeta(x-X_0)$. At special spanwise periods (H2) can fail, for example when the first and the second spanwise harmonic have the same energy limit. In rotating plane Couette flow the margin $\delta_*$ cannot be uniform in $q$: it tends to $0$ for $q\to\frac12$, because at $q=\frac12$ the flow is linearly unstable immediately above $R^*$.
+\end{remark}
+
+\paragraph{The hypothesis (H1).} For each wavevector $n(k)$ is the largest eigenvalue of a small system of ordinary differential equations, so (H1) is easy to examine. Table~\ref{tab:H1} shows the result of an ordinary numerical computation for the three classical flows. In each case there is one maximum up to signs, the next eigenvalue is far away, and the maximum is quadratic. For plane Couette flow the numbers are the classical ones for the onset of convection between rigid plates, because $4R^2$ takes the place of the Rayleigh number.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+flow & $R^*$ & attained at & second eigenvalue: $R$\\
+\midrule
+plane Couette & $20.6625$ & $(a,b)=(0,\pm1.5582)$ & $79.0$\\
+plane Poiseuille & $49.6036$ & $(a,b)=(0,\pm2.0437)$ & $61.6$\\
+pipe & $81.5198$ & $(a,m)=(\pm1.0819,\pm1)$ & $411$\\
+\bottomrule
+\end{tabular}
+\caption{The linear energy problem of the three classical flows (floating point): smallest energy limit over all wavevectors, the critical wavevectors, and the value of $R$ that belongs to the second eigenvalue at the critical wavevector. In the pipe the lowest limits for other angular numbers are $180.6$ ($m=0$), $91.0$ ($m=2$) and $110.2$ ($m=3$).}
+\label{tab:H1}
+\end{table}
+
+\begin{proposition}\label{prop:H1}
+(H1) and (H2) hold for plane Couette flow, for plane Poiseuille flow and for pipe flow. So for these flows Theorem~\ref{thm:periods} holds without further assumptions; for plane Couette flow this includes every rotation number $q\neq\frac12$.
+\end{proposition}
+The proof is in Appendix~\ref{app:H1}. For plane Couette flow it is short and needs no computer. For the other two flows it is computer-assisted, with the rigorous arithmetic of Section~\ref{sec:numbers}. It gives $49.45<R^*<49.72$ for plane Poiseuille flow and $81.40<R^*<81.60$ for pipe flow. The rotation number does not matter in the energy problem, because the Coriolis force does no work.
+
+\section{Explicit bounds}\label{sec:numbers}
+
+All constants above can be computed, but the general proof is wasteful. In a given box a more direct choice of the two functionals gives much more. We carry this out for plane Couette flow and for pipe flow. In this section $\av{\cdot}$ is the average over the box, $|\uu|^2=\av{\uu\cdot\uu}$ and $D(\uu)=\av{|\nabla\uu|^2}$.
+
+\subsection{Plane Couette flow}
+
+The critical fields are pairs of streamwise rolls. Their amplitude is one number, and it is enough to control this number.
+
+\begin{theorem}\label{thm:numbers}
+Plane Couette flow $U=y$ with $q=0$, spanwise period $L_z=1.2\pi$ and streamwise period $L_x$ is globally stable for every $R\le R_c$, with $L_x$ and $R_c$ as in Table~\ref{tab:cert}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+box $L_x\times L_z$ & certified up to $R_c$ & full units $4R_c$ & $R_c/R_E$ & ceiling of the method \\
+\midrule
+$1.75\pi\times1.2\pi$ & $24.25$ & $97.00$ & $1.169$ & $1.211$\\
+$2\pi\times1.2\pi$ & $23.63$ & $94.52$ & $1.139$ & $1.162$\\
+$3\pi\times1.2\pi$ & $22.07$ & $88.28$ & $1.064$ & $1.072$\\
+$4\pi\times1.2\pi$ & $21.50$ & $86.00$ & $1.037$ & $1.041$\\
+\bottomrule
+\end{tabular}
+\caption{Certified global stability of plane Couette flow in boxes with exactly these periods. In all four boxes the energy limit is $R_E\approx20.731$, attained at the wavenumbers $a=0$, $b=5/3$. Full units use the wall distance and the velocity difference. The last column is the energy limit of the disturbances that vary along the stream, divided by $R_E$; the method cannot pass it. The ratios $R_c/R_E$ are rounded down.}
+\label{tab:cert}
+\end{table}
+
+The proof consists of two inequalities for quadratic forms, (A) and (B) below, and a computation with rigorous error bounds that verifies them. Let $a_0=2\pi/L_x$ and $\beta=2\pi/L_z=\frac53$.
+
+\paragraph{The roll.} Let
+\begin{equation}
+\phiv=\Big(0,\;V(y)\cos\beta z,\;-\tfrac1\beta V'(y)\sin\beta z\Big),\qquad V=(1-y^2)^2(1+s_1y^2+s_2y^4),
+\end{equation}
+with rational $s_1,s_2$ chosen near the slowest decaying roll of the Stokes operator, and let $\phiv_s$ be $\phiv$ shifted by $s$ along $z$, $n_0=|\phiv|^2$. The shifted rolls span a space of dimension two. The projection of $\uu$ onto it is $P_1\uu=\mathcal A\phiv_s$ for some $s=s(t)$ and $\mathcal A=\mathcal A(t)\ge0$: this means $\mathcal A=\av{\uu\cdot\phiv_s}/n_0$ and $\av{\uu\cdot\phiv_{s'}}=0$ for $s'=s+L_z/4$. Since $\uu$ is weakly continuous in time, $\mathcal A(t)$ is continuous.
+
+\paragraph{The balance.} Let $h(y)$ be an odd polynomial that vanishes at the walls, and $\eps\ge0$. $P_1\uu$ does not depend on $x$ and has no $x$ component. So advection by $U$ and the term $v\,\ex$ do not enter its equation, and
+\begin{equation}
+\mathcal V=\tfrac12|\uu|^2+\av{hu}+\tfrac12\eps|P_1\uu|^2
+\end{equation}
+satisfies, in the integrated sense of~\eqref{eq:energy},
+\begin{align}
+\frac{\dd\mathcal V}{\dd t}\le{}&-\big[\nu D(\uu)+\av{(1-h')uv}\big]-\nu\av{m_x'h'}-\eps\nu\mathcal A\av{\nabla\phiv_s\!:\!\nabla\uu}+\eps\mathcal A\,T_s(\uu),\label{eq:balance}\\
+T_s(\uu)={}&\av{\uu\cdot(\uu\cdot\nabla)\phiv_s}=\av{V'\cos\beta(z-s)\,(v^2-w^2)-2B\sin\beta(z-s)\,vw},\nonumber
+\end{align}
+where $m_x(y)$ is the average of $u$ over $x$ and $z$ and $B=\frac12(\beta V+V''/\beta)$. The term $T_s$ is the work of the nonlinear term on the roll.
+
+\paragraph{(A) Every solution enters $|P_1\uu|\le\hat a\sqrt{n_0}$.} Let $\nu_1\le\nu\le\nu_0$ be a range of viscosities, and take $\eps=0$. Suppose that
+\begin{align}
+&\nu_1D(\uu)+\av{(1-h')uv}\ge\tfrac12\ell|\uu|^2\quad\text{for all }\uu\in V\text{ with }m_x=0,\qquad\tfrac12\ell<\tfrac{\pi^2}4\nu_1,\tag{A1}\label{eq:A1}\\
+&C(\nu)=\sup_{m\in H_0^1}\big\{-\nu\av{m'^2}-\nu\av{m'h'}+\tfrac12\ell\av{(m+h)^2}\big\}<\tfrac12\ell n_0\hat a^2\ \text{ at }\nu_1\text{ and }\nu_0.\tag{A2}\label{eq:A2}
+\end{align}
+The left side of~\eqref{eq:A1} grows with $\nu$, and $C(\nu)$ is convex, as a supremum of linear functions; so both conditions hold in the whole range. They give
+\[
+\frac{\dd}{\dd t}\tfrac12|\uu+h\,\ex|^2\le-\ell\cdot\tfrac12|\uu+h\,\ex|^2+C(\nu),\qquad\limsup_{t\to\infty}|\uu+h\,\ex|^2\le\frac{2C(\nu)}\ell<n_0\hat a^2 .
+\]
+$h\,\ex$ is orthogonal to all rolls. So $|P_1\uu|=|P_1(\uu+h\,\ex)|\le|\uu+h\,\ex|$, and $\mathcal A(t)\le\hat a$ for all times after some time.
+
+\paragraph{(B) From then on $\frac12|\uu|^2+\frac\eps2|P_1\uu|^2$ decreases.} Now take $h=0$. Suppose that for some $r>0$
+\begin{align}
+&\nu_1D(\uu)+\av{uv}+\eps\nu_1\frac{\av{\uu\cdot\phiv}}{n_0}\av{\nabla\phiv:\nabla\uu}-\eps\hat a\,T_0(\uu)\ge r|\uu|^2\quad\text{if }\av{\uu\cdot\phiv_{L_z/4}}=0,\tag{B1}\label{eq:B1}\\
+&D(\uu)+\eps\frac{\av{\uu\cdot\phiv}}{n_0}\av{\nabla\phiv:\nabla\uu}\ge0\quad\text{for all }\uu\in V.\tag{B2}\label{eq:B2}
+\end{align}
+A shift by $L_z/2$ changes the sign of $\phiv$ and leaves everything in~\eqref{eq:B1} unchanged except the sign of $T_0$. So~\eqref{eq:B1} holds with $-\hat a$ as well, and since it is affine in $\hat a$ it holds with every $\mathcal A\in[0,\hat a]$ in its place. By~\eqref{eq:B2} it holds for all $\nu\ge\nu_1$, and by a shift along $z$ it holds with $\phiv_s$ in the place of $\phiv$. So~\eqref{eq:balance} gives $\dd\mathcal V/\dd t\le-r|\uu|^2\le-\frac{2r}{1+\eps}\mathcal V$ as long as $\mathcal A\le\hat a$, and $\mathcal V$ decays exponentially by Lemma~\ref{lem:gronwall}. If $|\uu(0)|$ is small, then $\mathcal A\le\hat a$ from the start and for all times, because $\mathcal A$ is continuous and $\mathcal V$ does not grow. This is Lyapunov stability.
+
+\paragraph{The computation.} Inequalities~\eqref{eq:A1}, \eqref{eq:B1} and~\eqref{eq:B2} are statements on quadratic forms with polynomial coefficients. Appendix~\ref{app:cert} reduces them to finitely many finite matrices with rational entries: high wavenumbers and high polynomial degrees are bounded by hand. Positive definiteness of the matrices is then verified by an $LDL^{\mathsf T}$ factorization in ball arithmetic~\cite{Johansson2017}, which encloses all rounding errors. The numbers $h$, $\ell$, $\eps$, $\hat a$ and $r$ are listed there for all boxes. They were found by ordinary floating-point optimization; the proof does not depend on how they were found. All input is printed, here and for the pipe below, so that the computation can be repeated with any implementation of interval arithmetic. The interval of $R$ from $20.5$ to $R_c$ is covered by three or four ranges, and below $20.5$ the same program verifies the plain energy estimate.
+
+\paragraph{The ceiling.} In (B) nothing is gained for disturbances that vary along the stream, so the method cannot pass the energy limit of these disturbances. In a long box they come close to $R_E$, which explains the last column of Table~\ref{tab:cert} and the decrease of the certified gain with $L_x$. Weight on the slow waves would be needed to go further. For pipe flow there is no other way, and we do it there.
+
+\subsection{Pipe flow}
+
+\begin{theorem}\label{thm:pipe}
+Pipe flow $U=1-r^2$ with period $L_x$ is globally stable for every $R\le R_c$, with $L_x$ and $R_c$ as in Table~\ref{tab:pipe}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+length in diameters & $a_0=2\pi/L_x$ & certified up to $R_c$ & energy limit $R_E$ & $R_c/R_E$\\
+\midrule
+$1.257$ & $5/2$ & $87.3$ & $82.88$ & $1.053$\\
+$3.142$ & $1$ & $82.7$ & $81.54$ & $1.014$\\
+$5.027$ & $5/8$ & $82.3$ & $81.63$ & $1.008$\\
+$6.283$ & $1/2$ & $82.2$ & $81.54$ & $1.008$\\
+$10.053$ & $5/16$ & $82.0$ & $81.59$ & $1.005$\\
+\bottomrule
+\end{tabular}
+\caption{Certified global stability of pipe flow with exactly these periods. $R$ is formed with the radius and the centreline velocity, which is the same as with the diameter and the mean velocity. The energy limits are floating-point values; the proof does not use them. The entries of the last column are rounded down.}
+\label{tab:pipe}
+\end{table}
+
+The critical fields of pipe flow are spirals that vary along the axis. In a long pipe several axial wavenumbers are nearly critical, so several amplitudes with unknown phases have to be controlled together. The cubic term is therefore bounded for all amplitudes and phases at once.
+
+\paragraph{The functional.} Let $\uu=\sum_k\uu_k(r)e_k$ with $e_k=e^{\ii(ax+m\vartheta)}$, $k=(a,m)$, so that $|\uu|^2=\sum_k|\uu_k|^2$. Let $a_0=2\pi/L_x$. For finitely many $k=(ja_0,1)$ with $j\ge0$ choose smooth fields $\mathbf q_k(r)$, zero at the wall, such that $\mathbf q_ke_k$ is divergence free. The mirror image $\vartheta\to-\vartheta$ gives $\mathbf q_k$ for $m=-1$, and $\mathbf q_{-k}=\overline{\mathbf q_k}$. For $j=0$ the two rules agree if $q_x$, $q_r$ are real and $q_\vartheta$ is imaginary, which we assume. Let $\mathcal J$ be the set of all these wavevectors, each counted once: a value $a>0$ contributes four, $a=0$ contributes two. Let
+\begin{equation}
+\mathcal V=\tfrac12|\uu|^2+\tfrac12\sum_{k\in\mathcal J}|z_k|^2,\qquad z_k=\av{\overline{\mathbf q_ke_k}\cdot\uu} .
+\end{equation}
+In the integrated sense of~\eqref{eq:energy}
+\begin{align}
+\frac{\dd\mathcal V}{\dd t}&\le-\big[\nu D(\uu)+\av{U'uv}\big]-\sum_{k\in\mathcal J}\Rey\overline{z_k}\,\ell_k^\nu(\uu)+\av{\uu\cdot(\uu\cdot\nabla)\boldsymbol\Psi},\qquad\boldsymbol\Psi=\sum_{k\in\mathcal J}z_k\mathbf q_ke_k,\label{eq:pipebalance}\\
+\ell_k^\nu(\uu)&=\nu\av{\nabla\overline{\mathbf q_ke_k}:\nabla\uu}+\ii a\av{U\,\overline{\mathbf q_ke_k}\cdot\uu}+\av{U'\,\overline{q_{k,x}e_k}\,v}.\nonumber
+\end{align}
+Indeed, \eqref{eq:ns} tested with $\mathbf q_ke_k$ gives $\dot z_k=-\ell_k^\nu(\uu)+\av{\uu\cdot(\uu\cdot\nabla)\overline{\mathbf q_ke_k}}$. For a Leray--Hopf solution the right side is locally bounded in time, after integration by parts in the viscous term, so the $z_k$ are locally Lipschitz and the chain rule applies to the finite sum. $\boldsymbol\Psi$ is real, because $\mathcal J=-\mathcal J$.
+
+\paragraph{(A) Every solution enters a small ball.} This is step (A) for plane Couette flow with a shift $h(r)$, a polynomial in $r^2$ with $h(1)=0$. In~\eqref{eq:A1} $U'-h'$ takes the place of $1-h'$. In the side condition there, and in the bound for $C(\nu)$ in Appendix~\ref{app:cert}, $5.783$, a lower bound of the first eigenvalue of the disc, takes the place of $\pi^2/4$. The mean flow around the axis has $m_x=0$ and is one of the fields in~\eqref{eq:A1}. In~\eqref{eq:A2} the averages are over the disc and the right side is $\frac12\ell\hat\rho^2$. As $h\,\ex$ has the wavevector $0$, the result is
+\begin{equation}\label{eq:pipeball}
+\sum_{k\ne0}|\uu_k|^2\le|\uu+h\,\ex|^2\le\hat\rho^2\qquad\text{for all times after some time.}
+\end{equation}
+
+\paragraph{The cubic term.} For $k\in\mathcal J$ consider the symmetric gradient of the real field $\Rey(e^{\ii\phi}\mathbf q_ke_k)$. Let $\mathcal E_{xx}^k(r)$, $\mathcal E_{x\perp}^k(r)$ and $\mathcal E_{\perp\perp}^k(r)$ be the maxima over the phase $\phi$ of the modulus of its $xx$ entry, of the length of the vector of its $xr$ and $x\vartheta$ entries, and of the spectral norm of its $2\times2$ block in the cross-section. Let $n_k=|\mathbf q_k|$. In the ball~\eqref{eq:pipeball} $\sum_{\mathcal J}|z_k|^2/n_k^2\le\hat\rho^2$. The sum $\boldsymbol\Psi$ consists of the real fields $2\Rey(z_k\mathbf q_ke_k)$, one for each pair $\pm k$. So by the Cauchy--Schwarz inequality the same three quantities for $\boldsymbol\Psi$ are at most $\mathcal E_{\bullet}=\hat\rho\,\big(\sum_{\mathcal J}n_k^2(\mathcal E_{\bullet}^k)^2\big)^{1/2}$, whatever the amplitudes and the phases are, and
+\begin{equation}\label{eq:pipecubic}
+|\av{\uu\cdot(\uu\cdot\nabla)\boldsymbol\Psi}|\le\av{S_xu^2+S_\perp(v^2+w^2)},\qquad S_x\ge\mathcal E_{xx}+\mathcal E_{x\perp},\quad S_\perp\ge\mathcal E_{\perp\perp}+\mathcal E_{x\perp}.
+\end{equation}
+
+\paragraph{(B) In the ball $\mathcal V$ decreases.} It is enough that for some $r_0>0$ and all $\uu\in V$
+\begin{align}
+&\nu_1D(\uu)+\av{U'uv}-\av{S_xu^2+S_\perp(v^2+w^2)}+\sum_{k\in\mathcal J}\Rey\overline{z_k}\,\ell_k^{\nu_1}(\uu)\ge r_0|\uu|^2,\tag{C1}\label{eq:PB1}\\
+&D(\uu)+\sum_{k\in\mathcal J}\Rey\overline{z_k}\av{\nabla\overline{\mathbf q_ke_k}:\nabla\uu}\ge0 .\tag{C2}\label{eq:PB2}
+\end{align}
+By~\eqref{eq:PB2} the first inequality then holds for all $\nu\ge\nu_1$, and $\dd\mathcal V/\dd t\le-r_0|\uu|^2$ in the ball. As $\mathcal V\le\frac12(1+\max n_k^2)|\uu|^2$, $\mathcal V$ decays exponentially by Lemma~\ref{lem:gronwall}. The bound~\eqref{eq:pipecubic} uses the ball only through $\sum_{\mathcal J}|z_k|^2/n_k^2\le\hat\rho^2$. If $|\uu(0)|$ is small, this holds from the start and for all times, because the $z_k$ are continuous in time and $\mathcal V$ does not grow. This is Lyapunov stability. Both forms split into single wavevectors, since the bound~\eqref{eq:pipecubic} does not couple them. So a long pipe, with more weights, costs little more than a short one.
+
+The finite matrices, the polynomials $S_x$, $S_\perp$ and the input for all five lengths are described in Appendix~\ref{app:pipecert}. No weight acts on fields with two turns around the axis ($m=\pm2$), so the method in this form cannot pass their energy limit $91.04$.
+
+\section{Simulations}\label{sec:sim}
+
+The proofs need no simulation. The runs in this section show what the theorems describe. We integrate~\eqref{eq:ns} for plane Couette flow in the first box of Table~\ref{tab:cert}, $1.75\pi\times1.2\pi$, where $R_E=20.73$. The fields are Fourier series in $x$ and $z$. In $y$ they are combinations of Legendre polynomials that are divergence free and vanish at the walls exactly, so there is no pressure to compute. The time step is of third order, implicit for the viscous term, with step $0.02$ without rotation and $0.1$ with rotation for the runs that start from a critical field, and shorter for the strong random starts; products are computed without aliasing. The runs from a critical field have $16\times16$ Fourier modes and $24$ polynomials, the random starts up to $48\times48$ and $44$, and up to $64\times64$ and $60$ on the finer grids. The nonlinear term does no work in the discrete equations either, and the energy balance therefore tests the program; in every run it closes to better than one part in a thousand of the largest energy. On finer grids the energies of the runs that start with $60$ and $600$ change by less than $1$ and $7$ percent, while they fall by seven orders of magnitude. Energies are given in units of the energy of the laminar flow.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_couette_decay.pdf}
+\caption{Plane Couette flow without rotation above its energy limit $R_E=20.73$. (a) Energy of a disturbance that starts as a critical field of the energy method, with energy $0.061$, plus a random field with one hundredth of that energy. (b) Random starts with $6$, $60$ and $600$ times the energy of the laminar flow. (c) Change of the mean shear in the run with $R=24.25$ of part (a), at the time when the mean flow has changed most. The laminar shear is $1$.}
+\label{fig:decay}
+\end{figure}
+
+\paragraph{Without rotation.} Figure~\ref{fig:decay}(a) shows the transient growth that the energy method cannot handle. At $R=24.25$, the largest value certified in Theorem~\ref{thm:numbers}, the energy first grows by $4.6$ percent, and then the disturbance dies. While it is strong it changes the mean flow: at time $2.4$ the mean shear is $10$ percent weaker in the middle of the channel and $6$ to $7$ percent stronger at the walls, where the disturbance cannot use it (Figure~\ref{fig:decay}(c)). This is the mechanism of Step~1. Strong random starts die as well (Figure~\ref{fig:decay}(b)). What remains longest is a weak mean flow, whose energy decays at the rate $\frac{\pi^2}2\nu$.
+
+\paragraph{At rotation number $\frac12$.} Here the energy problem is the same, but now the critical field is an eigenvector of $A$, and by Theorem~\ref{thm:rot} $R_G=R_E$. In our runs a small disturbance dies below $R_E$. Above $R_E$ the flow approaches steady rolls that do not vary along the stream (Figure~\ref{fig:onset}). The energy at the end of the runs is consistent with a branch of rolls that starts at $R_E$ with an energy proportional to $R-R_E$, which is the largest order that Step~1 allows. At $R=24.25$ the same three strong random starts as before all approach these rolls, with energy $0.081$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig_rotating_onset.pdf}
+\caption{Plane Couette flow at rotation number $q=\frac12$, where the energy limit is the true limit. (a) Energy of a small disturbance below and above $R_E$. (b) Energy at the end of the runs. The line is drawn from zero at $R_E$ through the points.}
+\label{fig:onset}
+\end{figure}
+
+\section{Scope and open questions}\label{sec:scope}
+
+The theorems concern disturbances of any size and shape, in periodic boxes or, for Theorem~\ref{thm:periods}, with finite energy in an infinite channel or pipe. They do not say where turbulence begins. The proven limits, about $24$ for plane Couette flow in a small box and $87$ for a short pipe, are far below the values near $325$ and $2040$ at which turbulence is observed. What changes is the status of the energy limit. For more than a century it was the only general bound, and it was not known whether it might be the true one. It is the true one only where linear instability starts.
+
+Theorem~\ref{thm:iff} rests on two properties: the nonlinear term does no work, and the mean momentum balance~\eqref{eq:mean} has a favourable sign for every field that extracts energy from the shear. Similar statements can be expected for other flows whose laminar state depends on one coordinate, and with further fields such as temperature, whenever a shift of the mean state weakens every source of energy at once. We have not studied them here.
+
+Three questions seem natural.
+\begin{enumerate}[nosep]
+\item \emph{Numbers for every length.} The margin $\delta_*$ of Theorem~\ref{thm:periods} can be computed, but the constants of the proof are poor. How large is it for plane Couette flow?
+\item \emph{Long pipes.} The certified gain falls from $5$ percent at $1.26$ diameters to half a percent at ten. How much of this loss belongs to the flow, and how much to the method?
+\item \emph{How far can this go?} The two steps can be repeated: a smaller ball allows a better functional, and a better functional gives a smaller ball. We do not know where such an iteration ends.
+\end{enumerate}
+
+\appendix
+
+\section{Two proofs}\label{app:lemmas}
+
+\paragraph{Proof of~\eqref{eq:lady}.} It is enough to consider a scalar $f\in H^1$ that vanishes at the walls; take $f=|\uu|$. \emph{Channel.} For fixed $y$ let $|f(y)|$ be the $L^2$ norm over $x$ and $z$. For periodic functions $\sup_xf^2\le\frac1{L_x}\int f^2\dd x+2\int|ff_x|\dd x$, and the same in $z$. Since the periods are at least $1$,
+\[
+\iint f^4\dd x\dd z\le\Big(\int\sup_xf^2\dd z\Big)\Big(\int\sup_zf^2\dd x\Big)\le|f(y)|^2\big(|f(y)|+2|f_x(y)|\big)\big(|f(y)|+2|f_z(y)|\big).
+\]
+Moreover $\sup_y|f(y)|^2\le\nm f\nm{f_y}$, because $f$ vanishes at both walls. Integration over $y$ gives $\nm f_{L^4}^4\le\nm f\nm{f_y}(\nm f+2\nm{f_x})(\nm f+2\nm{f_z})\le C\nm f\nm{\nabla f}^3$ with Poincar\'e's inequality. \emph{Pipe.} Extend $f$ by zero outside the pipe and use Cartesian coordinates $(y,z)$ in the cross-section. At fixed $x$ the same argument without the periodic terms gives $\iint f^4\dd y\dd z\le|f(x)|^2|f_y(x)||f_z(x)|$, and $\sup_x|f(x)|^2\le\frac1{L_x}\nm f^2+2\nm f\nm{f_x}$.\hfill\qed
+
+\paragraph{Proof of Lemma~\ref{lem:unstable}.} An indefinite quadratic functional of this kind is the classical tool, see Yudovich~\cite{Yudovich1989}; instability in $L^q$ is proved in~\cite{Friedlander2006}. We need it for all Leray--Hopf solutions and give a short proof. The spectrum of $L_\nu$ is discrete, and only finitely many eigenvalues lie to the right of any vertical line. Choose $\beta_0>0$ such that there is an eigenvalue in $\Rey>\beta_0$ and none on $\Rey=\beta_0$. Let $\Pi_+$, of finite rank, and $\Pi_-=1-\Pi_+$ be the spectral projections for $\Rey>\beta_0$ and $\Rey<\beta_0$. On their ranges $e^{-t(L_\nu-\beta_0)}$ and $e^{t(L_\nu-\beta_0)}$ decay exponentially for $t\to\infty$; for the second this holds because the semigroup is analytic, so that its growth bound is the spectral bound~\cite{EngelNagel}. Define $Q$ by
+\[
+\ip{\uu}{Q\uu}=\int_0^\infty\nm{e^{-t(L_\nu-\beta_0)}\Pi_+\uu}^2\dd t-\int_0^\infty\nm{e^{t(L_\nu-\beta_0)}\Pi_-\uu}^2\dd t .
+\]
+$Q$ is symmetric and bounded from $H$ to $V$: the first part has finite rank with range in the domain of $L_\nu^*$, and for the second one uses Lemma~\ref{lem:linear}(b) for $t\le1$, where $t^{-1/2}$ is integrable, and for $t>1$ the decay on the range of $\Pi_-$ followed by one unit of smoothing. Furthermore
+\[
+2\Rey\ip{(L_\nu-\beta_0)\uu}{Q\uu}=\nm{\Pi_+\uu}^2+\nm{\Pi_-\uu}^2\ge\tfrac12\nm{\uu}^2 .
+\]
+$\ip{\xx}{Q\xx}>0$ for $\xx\ne0$ in the range of $\Pi_+$, and since $Q$ is real this holds for the real or the imaginary part of $\xx$ as well; so let $\xx$ be real with $\ip{\xx}{Q\xx}>0$. Let $\Phi(\uu)=\ip{\uu}{Q\uu}-\eta\nm{\uu}^2$ with $0<\eta$, $\eta M\le\frac14$, and $\eta$ so small that $\Phi(\xx)>0$. Suppose a solution satisfies $\nm{\uu(t)}\le r_0$ for all $t$. As in~\eqref{eq:cubic}, the nonlinear term contributes at most $Cr_0\nm{\nabla\uu}^2$ to the derivative of $\ip{\uu}{Q\uu}$. With~\eqref{eq:energy} for $s=0$ and~\eqref{eq:G},
+\[
+\begin{aligned}\Phi(\uu(t))-\Phi(\uu(0))&\ge\int_0^t\Big[\tfrac12\nm{\uu}^2+2\beta_0\ip{\uu}{Q\uu}+2\eta\nu\nm{\nabla\uu}^2-\eta M\nm{\uu}^2-Cr_0\nm{\nabla\uu}^2\Big]\dd t'\\&\ge2\beta_0\int_0^t\Phi(\uu)\dd t',\end{aligned}
+\]
+if $Cr_0\le2\eta\nu$, because $\ip{\uu}{Q\uu}\ge\Phi(\uu)$. Hence $\Phi(\uu(t))\ge\Phi(\uu(0))e^{2\beta_0 t}$. This is unbounded if $\Phi(\uu(0))>0$, while $\Phi\le Cr_0^2$. So every solution that starts from a multiple of $\xx$, however small, leaves the ball of radius $r_0$.\hfill\qed
+
+\section{The computer-assisted part of Theorems~\ref{thm:numbers} and~\ref{thm:pipe}}\label{app:cert}
+
+\subsection{Plane Couette flow}
+
+\paragraph{Unknowns.} A field with wavenumbers $(ja_0,l\beta)$, $k^2=(ja_0)^2+(l\beta)^2\ne0$, is given by its normal velocity $v$ and the amplitude $\eta$ of its normal vorticity,
+\begin{equation}
+u=\frac\ii{k^2}(ja_0v'-l\beta\eta),\qquad w=\frac\ii{k^2}(l\beta v'+ja_0\eta),
+\end{equation}
+with $v=v'=\eta=0$ at the walls. With $|\cdot|$ the $L^2$ norm in $y$ for the measure $\frac12\dd y$,
+\begin{equation}
+|\uu|^2=\frac1{k^2}\big(|v'|^2+k^2|v|^2+|\eta|^2\big),\qquad D=\frac1{k^2}\big(|v''|^2+2k^2|v'|^2+k^4|v|^2+|\eta'|^2+k^2|\eta|^2\big).
+\end{equation}
+The conditions at the walls mean that $v''$ is orthogonal to $1$ and $y$ and that $\eta'$ is orthogonal to $1$. So in Legendre polynomials $v''=\sum_{n\ge2}a_nP_n$ and $\eta'=\sum_{n\ge1}b_nP_n$, without further conditions. Since $\int P_n=(P_{n+1}-P_{n-1})/(2n+1)$, all matrix elements of forms with polynomial coefficients are rational. In~\eqref{eq:A1} the modes decouple. In~\eqref{eq:B1} the mode $l$ is coupled to $l\pm1$ only, and $j$ is conserved. The case $j=l=0$ is special: there is no normal velocity and no normal vorticity, and the unknowns are the mean flows. $m_x$ decouples in (B) and only needs $\frac{\pi^2}4\nu_1\ge r$. The mean spanwise flow $m_z$ does not decouple: it belongs to the sector $v\sim\sin$, where $T_0$ couples it to $l=1$. It is expanded like $\eta$, with $|\uu|^2=|m_z|^2$ and $D=|m_z'|^2$. The reflection $z\to-z$ splits~\eqref{eq:B1} into two sectors, $v\sim\cos$ and $v\sim\sin$.
+
+\paragraph{High wavenumbers.} Let $w_0=\max|1-h'|$. Then $|\av{(1-h')uv}|\le\frac12w_0|\uu|^2$ and $D\ge k^2|\uu|^2$, so~\eqref{eq:A1} holds for the modes with $\nu_1k^2\ge\frac12(w_0+\ell)$. Let $\hat S=\max_y\max(|V'|,|B|)$, the largest rate of strain of the roll. $T_0$ contains $v$ and $w$ only. So $|T_0(\uu)|\le\hat S(|v|^2+|w|^2)$, and the coupling between $l=l_1$ and $l_1+1$ is at most $\hat S$ times the sum of $|v|^2+|w|^2$ over these two wavenumbers. Let $l_1\ge1$, so that the rolls belong to $|l|\le l_1$. Then in~\eqref{eq:B1} it is enough to consider the finite matrix with $|l|\le l_1$, to which the term $-\eps\hat a\hat S(|v_{l_1}|^2+|w_{l_1}|^2)$ is added, provided that $\nu_1\big((ja_0)^2+(l_1+1)^2\beta^2\big)\ge\frac12+2\eps\hat a\hat S+r$. All $j$ with $\nu_1(ja_0)^2\ge\frac12+\eps\hat a\hat S+r$ need no matrix.
+
+\paragraph{High degrees.} Keep $n<n_1$ and consider the remainder $n\ge n_1$. With respect to the orthonormal polynomials $\sqrt{2n+1}\,P_n$ the integration consists of two weighted shifts, so on the remainder
+\[
+|v'|\le d_1|v''|,\quad|v|\le d_1d_2|v''|,\quad|\eta|\le d_1|\eta'|,\qquad d_1=\frac2{2n_1-1},\quad d_2=\frac2{2n_1-3}.
+\]
+Let $D_0=k^{-2}(|v''|^2+|\eta'|^2)$ be the leading part of $D$. On the remainder all terms without a definite sign are together at most $\tau\nu_1D_0$ with
+\[
+\tau=\Big(\frac{w_0}2+r+2\eps\hat a\hat S\Big)\frac{d_1^2}{\nu_1}(1+k^2d_2^2)
+\]
+(with $w_0=1$ in~\eqref{eq:B1}; in~\eqref{eq:A1} with $\frac12\ell$ in the place of $r$ and without the last term in the bracket). For $m_z$ the same holds with $D_0=|m_z'|^2$. $D_0$ is diagonal in the coefficients. The weights are polynomials, so only finitely many coefficients with $n\ge n_1$ are coupled to those with $n<n_1$. All these couplings, those in $D$, in $r|\uu|^2$ and in the term for $l=l_1$ included, are computed exactly. If $\mathcal M_{11}$ is the matrix of the form on the kept coefficients, $\mathcal M_{12}$ the coupling, and $\Delta_2$ the diagonal matrix of $(1-\tau)\nu_1D_0$ on the coefficients with $n\ge n_1$, then
+\begin{equation}
+\tau<1\quad\text{and}\quad\mathcal M_{11}-\mathcal M_{12}\Delta_2^{-1}\mathcal M_{12}^{\mathsf T}>0
+\end{equation}
+imply that the form is positive on the whole space, because the remainder contributes at least $\Delta_2$. This corrected matrix is the one that is tested. The maxima $w_0$ and $\hat S$ are bounded from above by interval evaluation of the polynomials. The projection $P_1$ and $\av{\nabla\phiv:\nabla\,\cdot}$ vanish on the remainder, because $V$ has degree $8$ and $n_1\geq12$. For the same reason~\eqref{eq:B2} differs from $D\ge0$ only for $j=0$, $l=1$, $n<n_1$, and is one finite matrix, with the same correction for the coupling of $D$ to the remainder.
+
+\paragraph{The supremum in~\eqref{eq:A2}.} Let $g=m+h$, which ranges over $H_0^1$. For any polynomial $g_0$ that vanishes at the walls, let $\rho=2\nu g_0''-\nu h''+\ell g_0$. Then with $J(g)=-\nu\av{g'^2}+\nu\av{g'h'}+\frac12\ell\av{g^2}$
+\[
+J(g_0+\delta)=J(g_0)+\av{\rho\,\delta}-\nu\av{\delta'^2}+\tfrac12\ell\av{\delta^2}\le J(g_0)+\frac{\av{\rho^2}}{4\big(\frac{\pi^2}4\nu-\frac12\ell\big)},
+\]
+an upper bound for $C(\nu)$ that is computed in rational arithmetic, with a good $g_0$ and a rational lower bound of $\pi^2$.
+
+\paragraph{Numbers.} In all boxes $n_1=14$, $V=(1-y^2)^2(1-0.25y^2+0.033y^4)$, $h=y(1-y^2)(h_0+h_1y^2+h_2y^4)$ and $r=1/20000$. The side condition in~\eqref{eq:B1} is enforced by adding the square of $\av{\uu\cdot\phiv_{L_z/4}}$ to the form. Below $R=20.5$ the form $\nu D+\av{uv}-\frac1{2000}|\uu|^2$ is positive. The ranges of $R$ and the other numbers are in Table~\ref{tab:input}. The matrices are needed for $l\le2$ and for $j\le3$, $3$, $5$, $6$ in the four boxes. They have at most $63$ rows, $\tau$ is at most $0.15$, and after scaling to unit diagonal all pivots are at least $0.014$. In the last range of the first box the bound for $\limsup|\uu+h\,\ex|^2$ is $0.032009$, and $n_0\hat a^2=0.032203$. As a test, the same program finds the energy form positive at $R=20.731$ and not positive at $20.7315$. The certificate fails, as it must, if $\hat a$ is two percent smaller, if $\eps=0$, if $h=0$, or if the last range is extended beyond the ceiling in Table~\ref{tab:cert}. Two separate floating-point programs, written from a description of this proof and with other bases, agree with all inequalities for the first box.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+box & range of $R$ & $h_0$ & $h_1$ & $h_2$ & $\ell$ & $(\eps,\ \hat a)$\\
+\midrule
+$1.75\pi$ & $20.5$ to $22.0$ & $0.202$ & $-0.182$ & $0.062$ & $0.03398$ & $(0.525,\ 0.1791)$\\
+ & $22.0$ to $23.0$ & $0.333$ & $-0.279$ & $0.083$ & $0.05421$ & $(0.475,\ 0.2318)$\\
+ & $23.0$ to $23.8$ & $0.422$ & $-0.333$ & $0.087$ & $0.06673$ & $(0.45,\ 0.2643)$\\
+ & $23.8$ to $24.25$ & $0.467$ & $-0.356$ & $0.084$ & $0.07259$ & $(0.425,\ 0.2787)$\\
+$2\pi$ & $20.5$ to $22.0$ & $0.202$ & $-0.182$ & $0.062$ & $0.03398$ & $(0.4,\ 0.1791)$\\
+ & $22.0$ to $23.0$ & $0.333$ & $-0.279$ & $0.083$ & $0.05421$ & $(0.35,\ 0.2318)$\\
+ & $23.0$ to $23.63$ & $0.404$ & $-0.323$ & $0.087$ & $0.06425$ & $(0.325,\ 0.2568)$\\
+$3\pi$ & $20.5$ to $21.2$ & $0.08$ & $-0.076$ & $0.028$ & $0.01385$ & $(0.2,\ 0.1087)$\\
+ & $21.2$ to $21.7$ & $0.158$ & $-0.146$ & $0.051$ & $0.02673$ & $(0.2,\ 0.1539)$\\
+ & $21.7$ to $22.07$ & $0.212$ & $-0.19$ & $0.064$ & $0.0356$ & $(0.2,\ 0.179)$\\
+$4\pi$ & $20.5$ to $21.0$ & $0.047$ & $-0.045$ & $0.017$ & $0.00828$ & $(0.2,\ 0.0823)$\\
+ & $21.0$ to $21.3$ & $0.096$ & $-0.091$ & $0.033$ & $0.01647$ & $(0.2,\ 0.1184)$\\
+ & $21.3$ to $21.5$ & $0.128$ & $-0.119$ & $0.043$ & $0.022$ & $(0.2,\ 0.1367)$\\
+\bottomrule
+\end{tabular}
+\caption{Input of the certificates for the boxes $L_x\times1.2\pi$. All numbers are exact decimal fractions.}
+\label{tab:input}
+\end{table}
+
+\subsection{Pipe flow}\label{app:pipecert}
+
+\paragraph{The weights.} Let $s=r^2$ and $q_\pm=q_r\pm\ii q_\vartheta$. For $m=1$ and $a=ja_0>0$ the input is a pair of cubic polynomials $P$, $M$ in $s$ with complex coefficients and $P(1)+M(1)=0$. With $g_+=(1-s)P$ and $g_-=(1-s)M$
+\begin{equation}
+q_+=r^2g_+,\qquad q_-=g_-,\qquad q_x=\frac{\ii r}a\big(2g_++sg_+'+g_-'\big),
+\end{equation}
+where the prime is the derivative with respect to $s$. The bracket is $-P(1)-M(1)=0$ at the wall. For $a=0$ the cross-stream part comes from a stream function, $q_r=\ii\psi/r$ and $q_\vartheta=-\dd\psi/\dd r$ with $\psi=r(1-s)^2Y(s)$, and $q_x=r(1-s)X(s)$, with $X$ real and $Y$ imaginary. So every $\mathbf q_ke_k$ is a smooth field with rational coefficients, exactly divergence free and zero at the wall.
+
+\paragraph{The strain.} Here the prime is the derivative with respect to $r$. With
+\begin{equation}
+c_+=\tfrac12\big(q_x'-\tfrac{q_x}r+\ii aq_+\big),\quad c_-=\tfrac12\big(q_x'+\tfrac{q_x}r+\ii aq_-\big),\quad d_+=\tfrac12\big(q_+'-\tfrac{2q_+}r\big),\quad d_-=\tfrac12q_-'
+\end{equation}
+the three maxima over the phase are
+\begin{equation}\label{eq:pipestrain}
+\mathcal E_{xx}^k=|aq_x|,\qquad\mathcal E_{x\perp}^k=\tfrac12(|c_+|+|c_-|),\qquad\mathcal E_{\perp\perp}^k\le\tfrac12(|aq_x|+|d_+|+|d_-|).
+\end{equation}
+For the second, $\max_\phi|\Rey(e^{\ii\phi}\mathbf c)|=\frac12(|c_1+\ii c_2|+|c_1-\ii c_2|)$ for $\mathbf c\in\mathbb C^2$. For the third, the spectral norm of a symmetric $2\times2$ matrix is half the modulus of its trace plus the length of its traceless part, and the trace is $-\ii aq_x$. No division by $r$ is left when the weights are inserted: with $q_x=rF(s)$ and derivatives with respect to $s$, $c_+=s(F'+\frac{\ii a}2g_+)$, $c_-=F+sF'+\frac{\ii a}2g_-$, $d_+=r^3g_+'$ and $d_-=rg_-'$. $S_x$ and $S_\perp$ are polynomials in $s$. That they satisfy~\eqref{eq:pipecubic} is verified with interval arithmetic on $2000$ intervals of $r$.
+
+\paragraph{Finite matrices.} The unknowns, the basis, the treatment of the divergence and of high degrees are those of Appendix~\ref{app:H1pipe}, now with the degrees $n<15$ kept. The penalty constant is $3\cdot10^6\nu_1$ in (A) and in~\eqref{eq:PB1} and $10^4$ in~\eqref{eq:PB2}, $15$ moments of the divergence are used, and positivity is tested as in Appendix~\ref{app:data}, in ball arithmetic with $110$ bits. All components of the weights are polynomials of degree at most $4$ in $s$, times $r^2$, $1$ or $r$, so $z_k$ and $\ell_k$ do not see the remainder $n\ge15$; the program checks this. Let $\mu$ be the smallest of the angular numbers of $u$, $u_+$, $u_-$, and $\Lambda=4\cdot16\,(16+\mu)$. Since $|\av{U'uv}|\le|\uu|^2$, the form~\eqref{eq:PB1} is on the remainder at least $\nu_1-(1+\max S_x+r_0)/\Lambda$ times the square of the gradient of $u$ in the cross-section, plus $\nu_1-(1+\max S_\perp+r_0)/\Lambda$ times that of $(u_+,u_-)$. This diagonal form takes the place of $\Delta_2$ in Appendix~\ref{app:cert}, all couplings to $n<15$ are computed exactly, and the corrected matrix is $\mathcal M_{11}-\mathcal M_{12}\Delta_2^{-1}\mathcal M_{12}^*$. No matrix is needed if $\nu_1a^2>1+\max(S_x,S_\perp)+r_0$. This concerns only $a>9$, while all weights have $a\le2$. None is needed for $|m|\ge8$ either: there all angular numbers are at least $7$, so $\nm{\nabla f}^2>115\nm f^2$, and $115\,\nu_1>1.3$, while $1+\max(S_x,S_\perp)+r_0<1.05$ for all lengths. In (A) the same holds with $\frac12\max|2+2\,\dd h/\dd s|<1.03$ in the place of $1$ and $\frac12\ell$ in the place of the other two terms. All other modes are tested; $a,m\ge0$ is enough, by complex conjugation and by the mirror image. In (B) the mean flows are among them; in the longest pipe these are $240$ modes. In (A) the mean flow around the axis needs no matrix, because $\frac12\ell<5.783\,\nu_1$ and the first eigenvalue for the angular number $1$ is larger, $14.68$. The supremum in~\eqref{eq:A2} is bounded as in the channel, with the radial Laplacian in the place of the second derivative and a trial function $g_0$ that is $1-s$ times a polynomial of degree $5$ in $s$. Below the range of $R$ the program verifies the plain energy estimate. Each of the five certificates fails, as it must, if $\hat\rho$ is one percent smaller, if $S_x$ and $S_\perp$ are ten percent smaller, if $h=0$, if the weights are zero, or if $R_c$ is three percent larger. A separate floating-point program, written from a description of this proof, with a divergence-free basis and with the strain taken from the full matrix at $513$ phases, agrees with all inequalities for all five lengths. It does not cover the high degrees and the rounding errors.
+
+\paragraph{Numbers.} For every length one range of $R$ is enough. The shift is $h=(1-s)(h_0+h_1s+h_2s^2)$. All input is printed in Tables~\ref{tab:pipeinput} and~\ref{tab:pipeweights}. It was found by floating-point optimization and then rounded; the proof does not depend on how it was found.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+length & $a_0$ & range of $R$ & $(h_0,\ h_1,\ h_2)$ & $\ell$ & $\hat\rho$ & $j$\\
+\midrule
+1.26 & $5/2$ & $82.5$ to $87.3$ & $(0.0524, -0.1706, 0.1293)$ & $0.0193394$ & $0.03481$ & $0$\\
+3.14 & $1$ & $81.4$ to $82.7$ & $(0.0154, -0.0486, 0.0369)$ & $0.0062431$ & $0.01746$ & $0, 1, 2$\\
+5.03 & $5/8$ & $81.4$ to $82.3$ & $(0.0090, -0.0284, 0.0216)$ & $0.0037280$ & $0.01314$ & $0, 1, 2, 3$\\
+6.28 & $1/2$ & $81.4$ to $82.2$ & $(0.0089, -0.0280, 0.0212)$ & $0.0036591$ & $0.01312$ & $0, 1, 2, 3, 4$\\
+10.05 & $5/16$ & $81.4$ to $82$ & $(0.0056, -0.0176, 0.0133)$ & $0.0023106$ & $0.01036$ & $0, 1, 2, 3, 4, 5$\\
+\bottomrule
+\end{tabular}
+\smallskip
+
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+length & & \multicolumn{1}{c}{$1$} & \multicolumn{1}{c}{$s$} & \multicolumn{1}{c}{$s^2$} & \multicolumn{1}{c}{$s^3$} & \multicolumn{1}{c}{$s^4$} & \multicolumn{1}{c}{$s^5$}\\
+\midrule
+1.26 & $S_x$ & $0.002115$ & $-0.000061$ & $-0.027651$ & $0.087302$ & $-0.089748$ & $0.030385$\\
+ & $S_\perp$ & $0.011163$ & $0.110562$ & $-0.269394$ & $-0.038555$ & $0.562386$ & $-0.336334$\\
+3.14 & $S_x$ & $0.007568$ & $-0.060480$ & $0.308744$ & $-0.651149$ & $0.610565$ & $-0.209694$\\
+ & $S_\perp$ & $0.015548$ & $-0.050041$ & $0.393971$ & $-1.107057$ & $1.246542$ & $-0.476993$\\
+5.03 & $S_x$ & $0.005788$ & $-0.042527$ & $0.219201$ & $-0.473642$ & $0.456044$ & $-0.160692$\\
+ & $S_\perp$ & $0.011508$ & $-0.043126$ & $0.310261$ & $-0.841538$ & $0.929620$ & $-0.352155$\\
+6.28 & $S_x$ & $0.010111$ & $-0.067356$ & $0.349975$ & $-0.770639$ & $0.756071$ & $-0.270954$\\
+ & $S_\perp$ & $0.019380$ & $-0.073654$ & $0.530573$ & $-1.446033$ & $1.603918$ & $-0.610069$\\
+10.05 & $S_x$ & $0.005083$ & $-0.036901$ & $0.190182$ & $-0.411429$ & $0.396665$ & $-0.140011$\\
+ & $S_\perp$ & $0.009970$ & $-0.037158$ & $0.267549$ & $-0.726644$ & $0.803187$ & $-0.304397$\\
+\bottomrule
+\end{tabular}
+\caption{Input of the pipe certificates, first part: lengths in diameters, ranges of $R$, shift, rate, radius of the ball, wavenumbers $ja_0$ of the weights, and the polynomials $S_x$, $S_\perp$ in $s=r^2$. In all cases $r_0=1/200000$. All numbers are exact decimal fractions.}
+\label{tab:pipeinput}
+\end{table}
+
+\begin{table}[p]
+\centering\footnotesize
+\begin{tabular}{@{}lllrrrr@{}}
+\toprule
+length & $j$ & & \multicolumn{1}{c}{$1$} & \multicolumn{1}{c}{$s$} & \multicolumn{1}{c}{$s^2$} & \multicolumn{1}{c}{$s^3$}\\
+\midrule
+1.26 & 0 & $Y$ & $0.0000+0.6378\ii$ & $0.0000-0.2637\ii$ & $0.0000+0.0650\ii$ & \\
+ &  & $X$ & $-0.1983+0.0000\ii$ & $0.0939+0.0000\ii$ & $-0.0296+0.0000\ii$ & $0.0248+0.0000\ii$\\
+\addlinespace
+3.14 & 0 & $Y$ & $0.0000+0.3826\ii$ & $0.0000-0.1628\ii$ & $0.0000+0.0395\ii$ & \\
+ &  & $X$ & $-0.1201+0.0000\ii$ & $0.0581+0.0000\ii$ & $-0.0174+0.0000\ii$ & $0.0141+0.0000\ii$\\
+ & 1 & $P$ & $0.4436+3.2714\ii$ & $2.3527-6.0385\ii$ & $-1.6678+3.4693\ii$ & $-0.0169-0.1638\ii$\\
+ &  & $M$ & $0.4473+0.9975\ii$ & $0.0287-5.3974\ii$ & $-3.9433+7.5663\ii$ & $2.3557-3.7048\ii$\\
+ & 2 & $P$ & $-0.5608-1.0542\ii$ & $1.1903+3.1515\ii$ & $-0.8351-2.2542\ii$ & $0.2099+0.3196\ii$\\
+ &  & $M$ & $-0.1503-0.2631\ii$ & $0.2875+2.0696\ii$ & $-0.2053-3.9634\ii$ & $0.0638+1.9942\ii$\\
+\addlinespace
+5.03 & 0 & $Y$ & $0.0000+0.3012\ii$ & $0.0000-0.1288\ii$ & $0.0000+0.0311\ii$ & \\
+ &  & $X$ & $-0.0918+0.0000\ii$ & $0.0433+0.0000\ii$ & $-0.0126+0.0000\ii$ & $0.0108+0.0000\ii$\\
+ & 1 & $P$ & $0.6804-1.9643\ii$ & $-2.3558+1.6037\ii$ & $1.4409-0.6422\ii$ & $-0.0116+0.0274\ii$\\
+ &  & $M$ & $0.0979-0.7843\ii$ & $-1.3488+3.0622\ii$ & $3.2741-1.9651\ii$ & $-1.7771+0.6626\ii$\\
+ & 2 & $P$ & $0.5264-3.1711\ii$ & $-3.7865+6.2013\ii$ & $2.4785-3.7400\ii$ & $-0.0424+0.2895\ii$\\
+ &  & $M$ & $-0.1086-0.9455\ii$ & $-1.8147+4.9989\ii$ & $6.0328-7.1889\ii$ & $-3.2855+3.5558\ii$\\
+ & 3 & $P$ & $-0.9299-0.3186\ii$ & $2.3864+1.2610\ii$ & $-1.6518-0.8835\ii$ & $0.2562+0.0633\ii$\\
+ &  & $M$ & $-0.2408-0.0614\ii$ & $1.3529+1.0255\ii$ & $-2.3391-2.2391\ii$ & $1.1661+1.1528\ii$\\
+\addlinespace
+6.28 & 0 & $Y$ & $0.0000-0.3902\ii$ & $0.0000+0.1661\ii$ & $0.0000-0.0402\ii$ & \\
+ &  & $X$ & $0.1261+0.0000\ii$ & $-0.0627+0.0000\ii$ & $0.0191+0.0000\ii$ & $-0.0146+0.0000\ii$\\
+ & 1 & $P$ & $0.3704-2.2642\ii$ & $-1.9398+1.8491\ii$ & $1.2252-0.7259\ii$ & $-0.0042+0.0193\ii$\\
+ &  & $M$ & $-0.0078-0.8997\ii$ & $-0.8326+3.5800\ii$ & $2.7181-2.3670\ii$ & $-1.5293+0.8084\ii$\\
+ & 2 & $P$ & $0.4624+3.3003\ii$ & $2.3509-6.0937\ii$ & $-1.6705+3.5016\ii$ & $-0.0176-0.1655\ii$\\
+ &  & $M$ & $0.4547+1.0082\ii$ & $0.0086-5.4482\ii$ & $-3.9535+7.6366\ii$ & $2.3650-3.7393\ii$\\
+ & 3 & $P$ & $-2.6532-2.6250\ii$ & $4.5704+8.1263\ii$ & $-2.8796-5.3181\ii$ & $0.4479+0.4057\ii$\\
+ &  & $M$ & $-0.8496-0.5449\ii$ & $3.2070+5.3646\ii$ & $-3.4447-11.1496\ii$ & $1.6018+5.7410\ii$\\
+ & 4 & $P$ & $0.0589-1.3246\ii$ & $-0.6428+3.6847\ii$ & $0.4747-2.6270\ii$ & $0.0201+0.4240\ii$\\
+ &  & $M$ & $0.0051-0.3380\ii$ & $-0.8969+2.1415\ii$ & $2.0474-3.9029\ii$ & $-1.0665+1.9423\ii$\\
+\addlinespace
+10.05 & 0 & $Y$ & $0.0000-0.2437\ii$ & $0.0000+0.1047\ii$ & $0.0000-0.0253\ii$ & \\
+ &  & $X$ & $0.0733+0.0000\ii$ & $-0.0340+0.0000\ii$ & $0.0096+0.0000\ii$ & $-0.0086+0.0000\ii$\\
+ & 1 & $P$ & $-0.0317-1.3569\ii$ & $-0.6056+1.0198\ii$ & $0.4185-0.3628\ii$ & $0.0002+0.0040\ii$\\
+ &  & $M$ & $-0.0718-0.5438\ii$ & $-0.0366+2.1635\ii$ & $0.8529-1.3561\ii$ & $-0.5259+0.4323\ii$\\
+ & 2 & $P$ & $-0.6091+1.7107\ii$ & $2.0596-1.3823\ii$ & $-1.2575+0.5487\ii$ & $0.0102-0.0235\ii$\\
+ &  & $M$ & $-0.0922+0.6842\ii$ & $1.1988-2.6658\ii$ & $-2.8597+1.6934\ii$ & $1.5499-0.5654\ii$\\
+ & 3 & $P$ & $-2.1751+1.0837\ii$ & $4.5026+0.3250\ii$ & $-2.6188-0.4316\ii$ & $0.0878-0.0393\ii$\\
+ &  & $M$ & $-0.6115+0.5592\ii$ & $3.7398-1.3142\ii$ & $-5.8867-0.9915\ii$ & $2.9619+0.8087\ii$\\
+ & 4 & $P$ & $-1.2707-2.5840\ii$ & $0.4770+6.4756\ii$ & $-0.1458-4.0041\ii$ & $0.1177+0.2269\ii$\\
+ &  & $M$ & $-0.5735-0.6320\ii$ & $1.3032+4.5842\ii$ & $0.6147-8.3716\ii$ & $-0.5226+4.3050\ii$\\
+ & 5 & $P$ & $0.0796-2.5119\ii$ & $-1.7812+6.1251\ii$ & $1.2063-3.9874\ii$ & $0.0134+0.4220\ii$\\
+ &  & $M$ & $-0.1102-0.6556\ii$ & $-1.1756+4.0652\ii$ & $3.7798-7.0075\ii$ & $-2.0121+3.5501\ii$\\
+\bottomrule
+\end{tabular}
+\caption{Input of the pipe certificates, second part: the weights $\mathbf q_j(r)\,e^{\ii(ja_0x+\vartheta)}$. For $j\ge1$: $q_+=r^2(1-s)P(s)$, $q_-=(1-s)M(s)$, and $q_x=\frac{\ii r}{ja_0}(2g_++sg_+'+g_-')$ with $g_+=(1-s)P$, $g_-=(1-s)M$. The numbers satisfy $P(1)+M(1)=0$ exactly, so $q_x=0$ at the wall. For $j=0$: $q_r=\ii\psi/r$, $q_\vartheta=-\dd\psi/\dd r$ with $\psi=r(1-s)^2Y(s)$, and $q_x=r(1-s)X(s)$. All numbers are exact decimal fractions.}
+\label{tab:pipeweights}
+\end{table}
+
+\section{Proof of Proposition~\ref{prop:H1}}\label{app:H1}
+
+\subsection{Plane Couette flow}
+
+Let $\kappa=|k|$, $a=\kappa\sin t$, $b=\kappa\cos t$. By symmetry $0\le t\le\frac\pi2$ is enough. With $v$ and $\eta$ as in Appendix~\ref{app:cert} write $v=v_1+\ii v_2$, and $\pm\ii\eta=\eta_1+\ii\eta_2$, all four functions real, with the sign that makes the following formula right. All integrals are over $[-1,1]$. Production and dissipation, both multiplied by $\kappa^2$, are
+\[
+2a\int v_1v_2'+b\int(\eta_1v_1+\eta_2v_2),\qquad \mathcal N=\sum_{j=1,2}\int\big(v_j''^2+2\kappa^2v_j'^2+\kappa^4v_j^2+\eta_j'^2+\kappa^2\eta_j^2\big).
+\]
+The problem splits by parity in $y$: $(v_1,\eta_1)$ even together with $(v_2,\eta_2)$ odd, and the reverse, which is the same problem after multiplication of the field by $\ii$. So let the index $1$ be even and the index $2$ odd. Let $\mathcal A_e$ and $\mathcal A_o$ be the largest values of $\kappa\int\eta v/\mathcal N$ over pairs of even and of odd real functions and all $\kappa>0$, and let $\mathcal B$ be the smallest number with $2\kappa|\int v_1v_2'|\le2\mathcal B(\mathcal N_1\mathcal N_2)^{1/2}$ for $v_1$ even, $v_2$ odd and all $\kappa>0$. $\mathcal A_e$ and $\mathcal A_o$ are values of $n$ at $a=0$, so $\mathcal A_e\le\nu^*$. Then $n(k)$ is at most the larger eigenvalue of
+\[
+\begin{pmatrix}\mathcal A_e\cos t&\mathcal B\sin t\\\mathcal B\sin t&\mathcal A_o\cos t\end{pmatrix}.
+\]
+
+\emph{This is less than $\nu^*$ for $0<t\le\frac\pi2$ if}
+\begin{equation}\label{eq:busse}
+\nu^*(\nu^*-\mathcal A_o)>2\mathcal B^2\quad\text{and}\quad\nu^*>\mathcal B .
+\end{equation}
+With $c=\cos t<1$ and $\mathcal A_e\le\nu^*$ it is enough that $\nu^*(1-c)(\nu^*-\mathcal A_oc)>\mathcal B^2(1-c)(1+c)$, that is $\nu^*(\nu^*-\mathcal A_oc)>\mathcal B^2(1+c)$. This is linear in $c$ and true at $c=0$ and at $c=1$. Busse~\cite{Busse1972} has a criterion of this kind with three computed numbers. Here simple bounds suffice.
+
+\emph{The three numbers.} The field~\eqref{eq:hand} gives $\nu^*\ge\frac{36}{755}=0.047682$. For functions with $v=v'=0$ at $\pm1$ we have $\int v''^2\ge\beta_1\int v^2$ with the numbers of the clamped beam: $\beta_1\geq31.285$ for even functions, $\ge237.72$ for odd ones, and $\ge913.60$ for even functions orthogonal to the first even mode. (These are the fourth powers of the roots $2.3650$, $3.9266$ and $5.4978$ of $\tan x=-\tanh x$ and $\tan x=\tanh x$.) Moreover $\int v'^2\ge\frac{\pi^2}4\int v^2$ for even and $\ge\pi^2\int v^2$ for odd $v$, the same for $\eta$, and $\int v_1''^2\ge\pi^2\int v_1'^2$ for even $v_1$, because $v_1'$ is odd and vanishes at the walls. With $s=\kappa^2$ and the Cauchy--Schwarz inequality, and with $\int v_1v_2'=-\int v_1'v_2$ in the second line,
+\begin{align*}
+\mathcal A_o^2&\le\max_{s>0}\frac s{4(\pi^2+s)(237.72+2\pi^2s+s^2)},&\mathcal A_o&\le0.01565,\\
+\mathcal B^2&\le\max_{s>0}\frac s{(\pi^2+2s)(237.72+2\pi^2s+s^2)},&\mathcal B&\le0.02649 .
+\end{align*}
+The left side of~\eqref{eq:busse} grows with $\nu^*$. So $\nu^*(\nu^*-\mathcal A_o)\ge0.001527>0.001404\ge2\mathcal B^2$, and all maxima have $a=0$ and belong to the even class.
+
+\emph{Simplicity.} At $a=0$ the odd class stays below $\mathcal A_o<\nu^*$. In the even class the quotient is at most $\frac12(913.60)^{-1/2}<0.0166$ for $v$ orthogonal to the first even mode of the beam. So only one eigenvalue at each $k=(0,b)$ can exceed $0.0166$, and it is simple also for complex fields, since the two parity classes differ by the factor $\ii$ only.
+
+\emph{Position and (H2).} In the even class $n(0,b)^2\le1/(4Q(b^2))$ with
+\[
+Q(s)=\frac1s\Big(\frac{\pi^2}4+s\Big)\Big(31.285+\frac{\pi^2}2s+s^2\Big).
+\]
+$Q$ is convex for $s>0$, $Q'(1.4)<0<Q'(4.25)$, and $Q(1.4)>110.9$ and $Q(4.25)>111.1$, while $1/(4\nu^{*2})<110.0$. So $1.18<|b|<2.07$ at every maximum. Two of these numbers add up to more than $2.36$ and differ by less than $0.9$, so three of them, with any signs, never add up to zero.
+
+\emph{Finiteness.} $n(0,b)$ is analytic on the open set where it exceeds $0.0166$, and it tends to $0$ for $b\to0$ and $b\to\infty$. So the maxima lie in a compact set. If there were infinitely many, they would accumulate, and $n(0,\cdot)=\nu^*$ on a whole component of that open set. This is impossible, because at its ends $n\le0.0166<\nu^*$.\hfill\qed
+
+A computation with rigorous bounds, of the kind described next, confirms this independently: for plane Couette flow the maximum is attained at exactly two points, it is nondegenerate, and $20.60<R^*<20.70$.
+
+\subsection{Plane Poiseuille flow}
+
+\paragraph{The form.} With $v$ and $\eta$ as in Appendix~\ref{app:cert} and $k^2=a^2+b^2$ let
+\begin{align*}
+&D_0=|v''|^2+|\eta'|^2,\quad X_1=2|v'|^2+|\eta|^2,\quad X_2=|v|^2,\quad
+P_1=\Rey\ip{\ii v'}{U'v},\quad P_2=-\Rey\ip{\ii\eta}{U'v},\\
+&\mathcal G(k,\nu)=\nu D_0+\nu k^2X_1+\nu k^4X_2+aP_1+bP_2=k^2\big(\nu\nm{\nabla\uu}^2+\ip{U'u}{v}\big).
+\end{align*}
+So $n(k)<\nu$ if and only if $\mathcal G(k,\nu)$ is positive definite. $\mathcal G$ is a polynomial in $a$ and $b$ and grows with $\nu$. Infinite-dimensional positivity is reduced to finite matrices as in Appendix~\ref{app:cert}. Let $Q$ be the rectangle $|a|\le\frac7{16}$, $\frac{13}8\le b\le\frac52$, and let $\nu_0=1/49.72$, $\nu_1=1/49.45$.
+
+\paragraph{Step 0: $\nu_0<\nu^*$.} One polynomial field at $k=(0,2.04)$ has $\mathcal G<0$ at $\nu_0$; it is printed in Appendix~\ref{app:data}, with the other input.
+
+\paragraph{Step 1: $n<\nu_0$ outside $\pm Q$, and $n<\nu_1$ in $Q$.} On a small rectangle of wavevectors replace $k^2$ by its least value and estimate the change of $P_1$ and $P_2$ by $|v'||v|\le\frac14|v'|^2+|v|^2$ and $|\eta||v|\le\frac14|\eta|^2+|v|^2$. This gives one quadratic form that is a lower bound of $\mathcal G$ on the whole rectangle. If it is not found positive the rectangle is divided. For $\nu k^2>\frac12\max|U'|$ nothing has to be computed, so finitely many rectangles cover everything. By symmetry $a,b\ge0$ is enough. Together with Step~0, $\nu_0<\nu^*<\nu_1$, and the maximum is attained in $\pm Q$ only.
+
+\paragraph{Step 2: one nondegenerate maximum in $Q$.} Fix one field $\ff_0$, close to the critical field at $k=(0,2.044)$, and one complement $W$ of complex codimension one, the same for all $k\in Q$. The program verifies that $\mathcal G>0$ on $W$ for all $k\in Q$ and $\nu_0\le\nu\le\nu_1$. So $\mathcal G\le0$ on at most one direction, and $n(k)$ is a simple eigenvalue wherever $n(k)\ge\nu_0$. Let
+\begin{equation}
+\sigma(k,\nu)=\min_{\mathbf w\in W}\mathcal G(\ff_0+\mathbf w)=\mathcal G(\uu,\uu),
+\end{equation}
+where $\uu=\uu(k,\nu)$ is the minimizer. Then $n(k)<\nu$, $=\nu$, $>\nu$ if and only if $\sigma(k,\nu)>0$, $=0$, $<0$. Let subscripts $\mathbf e$ denote derivatives with respect to $k$ in the direction $\mathbf e$. The first derivative of $\sigma$ is $\mathcal G_{\mathbf e}(\uu,\uu)$. The minimizer moves with the velocity $\mathbf w_{\mathbf e}\in W$ given by $\mathcal G(\mathbf w_{\mathbf e},\cdot)=-\mathcal G_{\mathbf e}(\uu,\cdot)$ on $W$. Hence
+\begin{equation}\label{eq:hess}
+\sigma_{\mathbf e\mathbf e}=\mathcal G_{\mathbf e\mathbf e}(\uu,\uu)-2\nm{\mathcal G_{\mathbf e}(\uu,\cdot)}_*^2,
+\end{equation}
+with the dual norm of $W$ with respect to $\mathcal G$. The program verifies that $\sigma_{\mathbf e\mathbf e}\ge c>0$ for all unit vectors $\mathbf e$, all $k\in Q$ and all $\nu\in[\nu_0,\nu_1]$, by a lower bound for the smaller eigenvalue of the $2\times2$ matrix of the second derivatives. Then $\sigma(\cdot,\nu^*)$ is strictly convex on the convex set $Q$. It is nonnegative and has a zero, so it has exactly one zero $k_c$ in $Q$, and $\sigma(k,\nu^*)\ge\frac c2|k-k_c|^2$. Near $k_c$ we have $n(k)>\nu_0$ by continuity, and $\sigma(k,\nu^*)=\sigma(k,\nu^*)-\sigma(k,n(k))\le C(\nu^*-n(k))$, because the derivative of $\sigma$ with respect to $\nu$ is bounded. This gives (H1), with $P=1$ in~\eqref{eq:order}. The reflection $a\to-a$ maps maxima in $Q$ to maxima in $Q$, so $k_c=(0,b_c)$, and (H2) follows.
+
+\paragraph{Bounds for~\eqref{eq:hess}.} Write $\mathcal G=\sum_jc_jY_j$ with $Y=(D_0,X_1,X_2,P_1,P_2)$ and coefficients $c_j(k,\nu)$. On a small box of $(k,\nu)$ let $\tilde\uu\in\ff_0+W$ be a polynomial field close to the minimizer at the centre. A $5\times5$ matrix $\mathcal T$ that bounds the inner products of the five functionals $Y_i(\tilde\uu,\cdot)$ in the dual norm is guessed and then proved, by the positivity of the matrix that is obtained when the form $\mathcal G$ on $W$ is bordered with $\mathcal T$; the remainder $n\ge16$ and its couplings, also those to the five functionals, are removed as in Appendix~\ref{app:cert}. The dual norm of any combination of the $Y_i(\tilde\uu,\cdot)$ with coefficients $\mathbf c$ is then at most $(\mathbf c^{\mathsf T}\mathcal T\mathbf c)^{1/2}$. This bounds the distance $\varrho_0$ between $\tilde\uu$ and $\uu$ in the norm of $\mathcal G$, as well as the last term in~\eqref{eq:hess}, once numbers $\gamma_{\mathbf e}$ with $|\mathcal G_{\mathbf e}(\mathbf w,\mathbf w')|\le\gamma_{\mathbf e}\mathcal G(\mathbf w)^{1/2}\mathcal G(\mathbf w')^{1/2}$ on $W$ are verified in the same way, for both signs of $\mathcal G_{\mathbf e}$ and with the largest values of $\pm a$ and $\pm b$ on the box. For the first term one uses that $\mathcal G_{\mathbf e\mathbf e}$ is a nonnegative form, so $\mathcal G_{\mathbf e\mathbf e}(\uu,\uu)\ge\mathcal G_{\mathbf e\mathbf e}(\tilde\uu,\tilde\uu)-2\varrho_0\nm{\mathcal G_{\mathbf e\mathbf e}(\tilde\uu,\cdot)}_*$. Boxes on which the resulting bound is not positive are divided. The computation takes $4818$ boxes outside $Q$, $23478$ boxes in $Q$ and $980$ boxes for Step~2.\hfill\qed
+
+\subsection{Pipe flow}\label{app:H1pipe}
+
+In the pipe there is only one long direction, and two inequalities are enough. \emph{Let $\nu_1<\nu^*$, and suppose that}
+\begin{itemize}[nosep]
+\item[(P1)] \emph{$n(a,m)<\nu_1$ for all real $a$ and all $m\ne\pm1$;}
+\item[(P2)] \emph{the second eigenvalue at $(a,1)$ is less than $\nu_1$ for all real $a$.}
+\end{itemize}
+\emph{Then (H1) and (H2) hold.} Indeed, all maxima have $m=\pm1$, and the largest eigenvalue is simple wherever $n(a,1)\ge\nu_1$. So $n(\cdot,1)$ is analytic on the open set $\{n(\cdot,1)>\nu_1\}$. It tends to $0$ for $|a|\to\infty$, so there are finitely many maxima by the argument used for plane Couette flow. (H2) holds because the sum of three odd numbers is odd.
+
+We verify (P1) and (P2) with $\nu_1=1/81.60$ by a computation with rigorous bounds. A polynomial field at $a=1.08$, $m=1$, exactly divergence free and printed in Appendix~\ref{app:data}, has $\nu_1\nm{\nabla\uu}^2+\ip{U'u}{v}<0$. So $\nu_1<\nu^*$. The form
+\begin{equation}\label{eq:pipeform}
+\nu_1\nm{\nabla\uu}^2+\ip{U'u}{v}
+\end{equation}
+is verified to be positive for $0\le m\le6$ and $0\le a\le9.1875$, except for $m=1$ and $a\in J=[0.875,1.3125]$; this takes $1684$ intervals of $a$. For $m=1$ and $a\in J$ it is verified to be positive on a subspace of complex codimension one; in the unknowns $(au,u_+,u_-)$, with $u_\pm$ as below, this subspace is the same for all $a\in J$. The remaining modes need no computation: $|\ip{U'u}{v}|\le\nm{\uu}^2$ because $|U'|\le2$, while $\nm{\nabla\uu}^2>81.6\nm{\uu}^2$ if $a\ge9.1875$, and also if $m\ge7$, because then all Cartesian components have angular numbers of at least $6$ and the square of the first zero of the Bessel function $J_6$ is $98.7$. This proves (P1) and (P2).
+
+\emph{Unknowns.} The fields $u$ and $u_\pm=v\pm\ii w$ have the angular numbers $m$ and $m\pm1$ of smooth scalar functions, $|\uu|^2=|u|^2+\frac12(|u_+|^2+|u_-|^2)$, and the same holds for the gradients. A scalar function with angular number $\pm\mu$, $\mu\ge0$, is expanded in
+\begin{equation}
+e_n=(1-s)p_n,\quad p_n=r^\mu P_n^{(1,\mu)}(2s-1),\quad s=r^2,\qquad-\Delta(e_ne^{\ii\mu\vartheta})=4(n+1)(n+\mu+1)\,p_n\,e^{\ii\mu\vartheta},
+\end{equation}
+with Jacobi polynomials $P_n^{(1,\mu)}$. These functions are complete in $H^1_0$ and orthogonal in the Dirichlet inner product. For a sum over $n\ge n_1$ one has $\nm f^2\le\nm{\nabla f}^2/(4(n_1+1)(n_1+\mu+1))$, because $(1-s)^2\le1-s$. All matrix elements are rational, and degrees $n\ge n_1=10$ are treated as in Appendix~\ref{app:cert}.
+
+\emph{The divergence} is not solved for. The numbers $c_i(\uu)=\ip{r^mP_i^{(0,m)}(2s-1)}{\operatorname{div}\uu}$, $i<n_1$, vanish for divergence-free fields. Let the polynomials be normalized in $L^2$, and let $\Pi_0>0$. If~\eqref{eq:pipeform} plus $\Pi_0\sum_i|c_i|^2$ is positive for all fields, then~\eqref{eq:pipeform} is positive for divergence-free ones. On an interval of $a$ with centre $a_m$ and half length $h_a$, a field that is divergence free for $a$ satisfies $\sum_i|c_i|^2\le h_a^2\nm u^2$ with the $c_i$ formed at $a_m$. So $\Pi_0h_a^2\nm u^2$ is subtracted, and $a^2$ is replaced by its least value. Intervals on which the form is not found positive are divided.
+
+\emph{In addition}, a computation of the kind of Step~2 above shows that the maxima are attained at exactly four points $(\pm a_c,\pm1)$ with $0.875<a_c<1.3125$, that they are nondegenerate, and that $R^*>81.40$. It uses the unknowns $(au,u_+,u_-)$, in which the condition $\operatorname{div}\uu=0$ does not contain $a$. The field $\tilde\uu$ is exactly divergence free, enclosed in intervals, and the dual norm over divergence-free fields is bounded from above by the dual norm over all fields for the form with the penalty. Theorem~\ref{thm:periods} does not need this.\hfill\qed
+
+\subsection{Input data}\label{app:data}
+
+\paragraph{Data for plane Poiseuille flow.} \emph{Step 0.} For $b=2.04$ the field
+\[
+\begin{gathered}u=Z\cos bz,\qquad v=V\cos bz,\qquad w=-\tfrac1bV'\sin bz,\\V=(1-y^2)^2(1+0.9y^2),\qquad Z=y(1-y^2)(3.6-2.1y^2),\end{gathered}
+\]
+has $\nm{\nabla\uu}^2/(-\ip{U'u}{v})=\frac{3812567604683}{76716495000}<49.70$, so $R^*<49.70$. \emph{Steps 1 and 2.} $v''$ and $\eta'$ are expanded in Legendre polynomials, and the degrees $n<16$ are kept: $29$ coefficients. $\ff_0$ is the lowest eigenvector of $\mathcal G$ relative to $D_0$ on the kept coefficients at $k=(0,2.044)$ and $\nu=\nu_0$, computed in floating point, with $D_0(\ff_0)=1$. $W$ is spanned by the other $28$ eigenvectors and by all functions with $n\ge16$; it is the orthogonal complement of $\ff_0$ with respect to $D_0$. The matrices have $29$ rows in Step~1, and $28$ rows, or $33$ with the border $\mathcal T$, in Step~2. Step~1 starts from squares of side $\frac14$ outside $Q$ and $\frac1{16}$ in $Q$, Step~2 from squares of side $\frac1{16}$. A square on which the test fails is divided into four. No square of side less than $10^{-3}$ outside $Q$, $2\cdot10^{-4}$ in $Q$ and $10^{-3}$ in Step~2 was needed. The least lower bound for $\sigma_{\mathbf e\mathbf e}$ is $0.0017$.
+
+\paragraph{Data for pipe flow.} \emph{The trial field.} Let $a=1.08$, $m=1$, $u_+=r^2(1-s)p_+(s)$, $u_-=(1-s)p_-(s)$ with
+\begin{align*}
+p_+&=(1.59-1.32\ii)+(-1.54+0.49\ii)s+(0.54+0.02\ii)s^2,\\
+p_-&=1+(-2.76+0.57\ii)s+(1.62+0.57\ii)s^2+(-0.45-0.33\ii)s^3,
+\end{align*}
+and $u=\frac\ii a\,\big(2g_++sg_+'+g_-'\big)r$, $g_\pm=(1-s)p_\pm$, where the prime is the derivative with respect to $s$. The field is divergence free and vanishes at the wall, because $p_+(1)+p_-(1)=0$. It has $\nm{\nabla\uu}^2/(-\ip{U'u}{v})=\frac{1203553180537}{14758790625}<81.55$, so $R^*<81.55$. \emph{The matrices.} For each of $u,u_+,u_-$ the degrees $n<10$ are kept: $30$ rows. The penalty constant is $\Pi_0=\nu\min(3\cdot10^5,100/h_a)$. The intervals of $a$ have the length $\frac7{64}$ at first and are halved if the test fails; none shorter than $5\cdot10^{-5}$ was needed. \emph{The subspace of codimension one.} For $a\in J$ the unknowns $(au,u_+,u_-)$ are used. In these variables the condition $\operatorname{div}\uu=0$ does not contain $a$, and the form is tested after multiplication by $a$. The subspace is given by $\ell_0=0$, where $\ell_0$ is the inner product of the gradients in the cross-section with a fixed field $\ff_0$ on the coefficients $n<10$. $\ff_0$ is the critical field at $a=1.0819$, computed in floating point. Both $\Pi_0\sum_i|c_i|^2$ and $\Pi_0|\ell_0|^2$ are added, with $\Pi_0=10^4$. The additional statements at the end of Appendix~\ref{app:H1pipe} take $984$ intervals of $a$ for $R^*>81.40$ and $114$ intervals for the second derivative of $\sigma$, whose least lower bound is $2.7\cdot10^{-6}$.
+
+\paragraph{Both flows.} The fields $\ff_0$, the bases of $W$ and the matrices $\mathcal T$ are floating-point numbers that are afterwards treated as exact. The proof does not depend on how they were found: any choice that passes the tests is good. A hermitian matrix $\mathcal M$ with interval entries is accepted as positive definite if, for the floating-point inverse $\mathcal X$ of an approximate Cholesky factor, all row sums of the absolute values of $\mathcal X\mathcal M\mathcal X^*-1$ are less than $1$. All tests use ball arithmetic~\cite{Johansson2017} with $80$ bits for the channel and $100$ bits for the pipe.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}\small
+\bibitem{Romanov1973} V. A. Romanov, \emph{Stability of plane-parallel Couette flow}, Funct. Anal. Appl. \textbf{7}, 137--146 (1973). doi:10.1007/BF01078886
+\bibitem{Meseguer2003} \'A. Meseguer and L. N. Trefethen, \emph{Linearized pipe flow to Reynolds number $10^7$}, J. Comput. Phys. \textbf{186}, 178--197 (2003). doi:10.1016/S0021-9991(03)00029-9
+\bibitem{ChenWeiZhang2023} Q. Chen, D. Wei and Z. Zhang, \emph{Linear stability of pipe Poiseuille flow at high Reynolds number regime}, Comm. Pure Appl. Math. \textbf{76}, 1868--1964 (2023). doi:10.1002/cpa.22054
+\bibitem{Reynolds1895} O. Reynolds, \emph{On the dynamical theory of incompressible viscous fluids and the determination of the criterion}, Phil. Trans. R. Soc. Lond. A \textbf{186}, 123--164 (1895). doi:10.1098/rsta.1895.0004
+\bibitem{Orr1907} W. M'F. Orr, \emph{The stability or instability of the steady motions of a perfect liquid and of a viscous liquid. Part II: A viscous liquid}, Proc. R. Irish Acad. A \textbf{27}, 69--138 (1907).
+\bibitem{Serrin1959} J. Serrin, \emph{On the stability of viscous fluid motions}, Arch. Rational Mech. Anal. \textbf{3}, 1--13 (1959). doi:10.1007/BF00284160
+\bibitem{Joseph1966} D. D. Joseph, \emph{Nonlinear stability of the Boussinesq equations by the method of energy}, Arch. Rational Mech. Anal. \textbf{22}, 163--184 (1966). doi:10.1007/BF00266474
+\bibitem{JosephCarmi1969} D. D. Joseph and S. Carmi, \emph{Stability of Poiseuille flow in pipes, annuli, and channels}, Quart. Appl. Math. \textbf{26}, 575--599 (1969). doi:10.1090/qam/99836
+\bibitem{Busse1972} F. H. Busse, \emph{A property of the energy stability limit for plane parallel shear flow}, Arch. Rational Mech. Anal. \textbf{47}, 28--35 (1972). doi:10.1007/BF00252186
+\bibitem{Manneville2015} P. Manneville, \emph{On the transition to turbulence of wall-bounded flows in general, and plane Couette flow in particular}, Eur. J. Mech. B Fluids \textbf{49}, 345--362 (2015). doi:10.1016/j.euromechflu.2014.03.017
+\bibitem{Avila2011} K. Avila, D. Moxey, A. de Lozar, M. Avila, D. Barkley and B. Hof, \emph{The onset of turbulence in pipe flow}, Science \textbf{333}, 192--196 (2011). doi:10.1126/science.1203223
+\bibitem{Trefethen1993} L. N. Trefethen, A. E. Trefethen, S. C. Reddy and T. A. Driscoll, \emph{Hydrodynamic stability without eigenvalues}, Science \textbf{261}, 578--584 (1993). doi:10.1126/science.261.5121.578
+\bibitem{Goulart2012} P. J. Goulart and S. Chernyshenko, \emph{Global stability analysis of fluid flows using sum-of-squares}, Physica D \textbf{241}, 692--704 (2012). doi:10.1016/j.physd.2011.12.008
+\bibitem{Fuentes2022} F. Fuentes, D. Goluskin and S. Chernyshenko, \emph{Global stability of fluid flows despite transient growth of energy}, Phys. Rev. Lett. \textbf{128}, 204502 (2022). doi:10.1103/PhysRevLett.128.204502
+\bibitem{Darrow2026} D. Darrow, E. Carlson and D. Goluskin, \emph{Quartic Lyapunov functions for global fluid stability}, J. Fluid Mech. \textbf{1049}, A10 (2026). doi:10.1017/jfm.2026.12417
+\bibitem{Iligaray2026} V. Iligaray, D. Aballay and F. Fuentes, \emph{Improved global stability bounds for two-dimensional plane Poiseuille flow}, J. Fluid Mech. \textbf{1044}, R1 (2026). doi:10.1017/jfm.2026.12039
+\bibitem{Zhang2026} A. Zhang, \emph{A computer-assisted proof of global stability of two-dimensional plane Couette flow beyond the energy method}, preprint, Zenodo (7 November 2026). doi:10.5281/zenodo.24031059
+\bibitem{RichardsSmith2026} D. Richards-Smith, \emph{Proof that 2D Navier--Stokes Couette flow calms down at every channel length through Reynolds 202}, preprint, alphaXiv (17 December 2026).
+\bibitem{Huang2015} D. Huang, S. Chernyshenko, P. Goulart, D. Lasagna, O. Tutty and F. Fuentes, \emph{Sum-of-squares of polynomials approach to nonlinear stability of fluid flows: an example of application}, Proc. R. Soc. A \textbf{471}, 20150622 (2015). doi:10.1098/rspa.2015.0622
+\bibitem{Hopf1941} E. Hopf, \emph{Ein allgemeiner Endlichkeitssatz der Hydrodynamik}, Math. Ann. \textbf{117}, 764--775 (1941). doi:10.1007/BF01450040
+\bibitem{DoeringConstantin1992} C. R. Doering and P. Constantin, \emph{Energy dissipation in shear driven turbulence}, Phys. Rev. Lett. \textbf{69}, 1648--1651 (1992). doi:10.1103/PhysRevLett.69.1648
+\bibitem{Dauchot1997} O. Dauchot and P. Manneville, \emph{Local versus global concepts in hydrodynamic stability theory}, J. Phys. II France \textbf{7}, 371--389 (1997). doi:10.1051/jp2:1997131
+\bibitem{Nagy2026} P. T. Nagy, \emph{Variational determination of minimal absorbing zones in incompressible shear flows}, J. Fluid Mech. \textbf{1038}, A39 (2026). doi:10.1017/jfm.2026.11777
+\bibitem{GaldiPadula1990} G. P. Galdi and M. Padula, \emph{A new approach to energy theory in the stability of fluid motion}, Arch. Rational Mech. Anal. \textbf{110}, 187--286 (1990). doi:10.1007/BF00375129
+\bibitem{KaiserTilgner2005} R. Kaiser, A. Tilgner and W. von Wahl, \emph{A generalized energy functional for plane Couette flow}, SIAM J. Math. Anal. \textbf{37}, 438--454 (2005). doi:10.1137/S0036141004442604
+\bibitem{KaiserMulone2005} R. Kaiser and G. Mulone, \emph{A note on nonlinear stability of plane parallel shear flows}, J. Math. Anal. Appl. \textbf{302}, 543--556 (2005). doi:10.1016/j.jmaa.2004.08.025
+\bibitem{Nagy2025} P. T. Nagy, \emph{Constructing quadratic Lyapunov functions for conditionally stable fluid dynamics systems}, J. Fluid Mech. \textbf{1014}, A25 (2025). doi:10.1017/jfm.2025.10272
+\bibitem{Sattinger1970} D. H. Sattinger, \emph{The mathematical problem of hydrodynamic stability}, J. Math. Mech. \textbf{19}, 797--817 (1970).
+\bibitem{Yudovich1989} V. I. Yudovich, \emph{The Linearization Method in Hydrodynamical Stability Theory}, Translations of Mathematical Monographs \textbf{74}, American Mathematical Society, Providence (1989). doi:10.1090/mmono/074
+\bibitem{Friedlander2006} S. Friedlander, N. Pavlovi\'c and R. Shvydkoy, \emph{Nonlinear instability for the Navier--Stokes equations}, Comm. Math. Phys. \textbf{264}, 335--347 (2006). doi:10.1007/s00220-006-1526-7
+\bibitem{vonWahl1994} W. von Wahl, \emph{Necessary and sufficient conditions for the stability of flows of incompressible viscous fluids}, Arch. Rational Mech. Anal. \textbf{126}, 103--129 (1994). doi:10.1007/BF00391555
+\bibitem{GaldiStraughan1985} G. P. Galdi and B. Straughan, \emph{Exchange of stabilities, symmetry, and nonlinear stability}, Arch. Rational Mech. Anal. \textbf{89}, 211--228 (1985). doi:10.1007/BF00276872
+\bibitem{BarlettaMulone2024} A. Barletta and G. Mulone, \emph{Energy method and stability of shear flows: an elementary tutorial}, Eur. Phys. J. Plus \textbf{139}, 906 (2024). doi:10.1140/epjp/s13360-024-05720-z
+\bibitem{KaiserVonWahl1996} R. Kaiser and W. von Wahl, \emph{A new functional for the Taylor--Couette problem in the small-gap limit}, in: Mathematical Theory in Fluid Mechanics, G. P. Galdi, J. M\'alek and J. Ne\v{c}as (eds.), Pitman Research Notes in Mathematics \textbf{354}, Longman, Harlow (1996).
+\bibitem{KageiVonWahl1999} Y. Kagei and W. von Wahl, \emph{Asymptotic stability of steady flows in infinite layers of viscous incompressible fluids in critical cases of stability}, Indiana Univ. Math. J. \textbf{48}, 1083--1110 (1999). doi:10.1512/iumj.1999.48.1613
+\bibitem{Busse1970} F. H. Busse, \emph{\"Uber notwendige und hinreichende Kriterien f\"ur die Stabilit\"at von Str\"omungen}, Z. Angew. Math. Mech. \textbf{50}, 173--174 (1970). doi:10.1002/zamm.19700500184
+\bibitem{JosephMunson1970} D. D. Joseph and B. R. Munson, \emph{Global stability of spiral flow}, J. Fluid Mech. \textbf{43}, 545--575 (1970). doi:10.1017/S0022112070002574
+\bibitem{Hamilton1995} J. M. Hamilton, J. Kim and F. Waleffe, \emph{Regeneration mechanisms of near-wall turbulence structures}, J. Fluid Mech. \textbf{287}, 317--348 (1995). doi:10.1017/S0022112095000978
+\bibitem{Leray1934} J. Leray, \emph{Sur le mouvement d'un liquide visqueux emplissant l'espace}, Acta Math. \textbf{63}, 193--248 (1934). doi:10.1007/BF02547354
+\bibitem{Hopf1951} E. Hopf, \emph{\"Uber die Anfangswertaufgabe f\"ur die hydrodynamischen Grundgleichungen}, Math. Nachr. \textbf{4}, 213--231 (1951). doi:10.1002/mana.3210040121
+\bibitem{Temam} R. Temam, \emph{Navier--Stokes Equations: Theory and Numerical Analysis}, North-Holland, Amsterdam (1977), Chapter III.
+\bibitem{Kato} T. Kato, \emph{Perturbation Theory for Linear Operators}, Springer, Berlin (1966).
+\bibitem{Lezius1976} D. K. Lezius and J. P. Johnston, \emph{Roll-cell instabilities in rotating laminar and turbulent channel flows}, J. Fluid Mech. \textbf{77}, 153--174 (1976). doi:10.1017/S0022112076001171
+\bibitem{Rajkotia2025} F. Rajkotia-Zaheer and D. Goluskin, \emph{Bounds on dissipation in three-dimensional planar shear flows: reduction to two-dimensional problems}, J. Fluid Mech. \textbf{1026}, A8 (2025). doi:10.1017/jfm.2025.10958
+\bibitem{Falsaperla2022} P. Falsaperla, G. Mulone and C. Perrone, \emph{Energy stability of plane Couette and Poiseuille flows: a conjecture}, Eur. J. Mech. B Fluids \textbf{93}, 93--100 (2022). doi:10.1016/j.euromechflu.2022.01.006
+\bibitem{Mulone2024} G. Mulone, \emph{Nonlinear monotone energy stability of plane shear flows: Joseph or Orr critical thresholds?}, SIAM J. Appl. Math. \textbf{84}, 60--74 (2024). doi:10.1137/22M1535826
+\bibitem{Lojasiewicz} S. {\L}ojasiewicz, \emph{Sur le probl\`eme de la division}, Studia Math. \textbf{18}, 87--136 (1959). doi:10.4064/sm-18-1-87-136
+\bibitem{Johansson2017} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66}, 1281--1292 (2017). doi:10.1109/TC.2017.2690633
+\bibitem{EngelNagel} K.-J. Engel and R. Nagel, \emph{One-Parameter Semigroups for Linear Evolution Equations}, Springer, New York (2000), Chapter IV.
+\end{thebibliography}
+\end{document}
