@@ -16,6 +16,8 @@ Lean 4 source: https://github.com/david44hello/paper_shear_flows_beyond_energy_l
 
 Theorem numbers as in version 3 of the paper.
 
+Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000137&version=2
+
 Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_shear_flows_beyond_energy_limit/
 
 ## Contents
