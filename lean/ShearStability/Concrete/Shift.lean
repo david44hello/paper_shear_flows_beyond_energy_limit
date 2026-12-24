@@ -9,7 +9,7 @@ public import ShearStability.Concrete.WallLayer
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# The shifted profile (Lemma 3 of the paper), and a field that takes energy from the shear
+# The shifted profile (Lemma 2 of the paper), and a field that takes energy from the shear
 -/
 
 @[expose] public section

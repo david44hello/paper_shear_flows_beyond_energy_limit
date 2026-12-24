@@ -215,20 +215,6 @@ theorem simple_pipe {k : ℝ × ℝ} (hk : k ∈ (pipeFlow 1).criticalWavevector
   obtain ⟨ε, hε, h⟩ := gapOn_ker (a := k.1) (m := m)
   exact ⟨ε, hε, fun ψ hψ h0 => h ψ hψ (by have h1 : ℓ ψ = 0 := h0; rwa [hℓ ψ hψ.smooth.continuous] at h1)⟩
 
-/-- (H2): three odd numbers do not add up to zero. -/
-theorem hypothesisH2_pipe : (pipeFlow 1).HypothesisH2 := by
-  intro k₁ h₁ k₂ h₂ k₃ h₃ hsum
-  obtain ⟨m₁, e₁, g₁, -⟩ := critical_pipe h₁
-  obtain ⟨m₂, e₂, g₂, -⟩ := critical_pipe h₂
-  obtain ⟨m₃, e₃, g₃, -⟩ := critical_pipe h₃
-  have h := congrArg Prod.snd hsum
-  rw [g₁, g₂, g₃] at h
-  have h' : m₁ + m₂ + m₃ = 0 := by
-    have : (m₁ : ℝ) + m₂ + m₃ = 0 := h
-    exact_mod_cast this
-  rcases (abs_eq zero_le_one).1 e₁ with rfl | rfl <;> rcases (abs_eq zero_le_one).1 e₂ with rfl | rfl <;> rcases (abs_eq zero_le_one).1 e₃ with rfl | rfl <;>
-    omega
-
 end Tube
 
 end ShearStability

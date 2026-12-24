@@ -2,6 +2,7 @@
 module
 
 public import ShearStability.Couette.Finite
+public import ShearStability.Couette.Trial
 public import ShearStability.Couette.Reduction
 public import ShearStability.Numbers.EnergyBound
 public import ShearStability.Numbers.RollField
@@ -9,7 +10,7 @@ public import ShearStability.Periods.Attained
 public import ShearStability.Periods.Least
 
 /-!
-# The hypotheses (H1) and (H2) for plane Couette flow
+# The condition (H) for plane Couette flow
 -/
 
 @[expose] public section
@@ -153,32 +154,13 @@ private noncomputable def middle : (Point → CVec) →ₗ[ℂ] ℂ where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private theorem hypothesis_flow : flow.HypothesisH1 ∧ flow.HypothesisH2 := by
-  refine ⟨⟨criticalWavevectors_nonempty flow flow_admissible, finite_flow, fun k hk => ?_⟩, fun k₁ h₁ k₂ h₂ k₃ h₃ hsum => ?_⟩
+private theorem hypothesis_flow : flow.HypothesisH1 := by
+  refine ⟨criticalWavevectors_nonempty flow flow_admissible, finite_flow, fun k hk => ?_⟩
   · refine simple_of_gap flow flow_admissible hk middle ?_
     have hb := snd_ne_zero hk
     have h := gapOn_of_pairGap (by positivity) (pairGap_zero (exists_gap_node supViscosity_ge k.2))
     have h' : flow.GapOn flow.supViscosity (0, k.2) fun ψ => middle ψ = 0 := h
     rwa [← show k = (0, k.2) from Prod.ext (fst_eq_zero hk) rfl] at h'
-  · obtain ⟨a₁, b₁⟩ := snd_sq h₁
-    obtain ⟨a₂, b₂⟩ := snd_sq h₂
-    obtain ⟨a₃, b₃⟩ := snd_sq h₃
-    have hs : k₁.2 + k₂.2 + k₃.2 = 0 := congrArg Prod.snd hsum
-    generalize k₁.2 = x at *
-    generalize k₂.2 = y at *
-    generalize k₃.2 = z at *
-    have hz : z = -(x + y) := by linarith
-    subst hz
-    have key : ∀ s t : ℝ, 1.3 < s ^ 2 → 1.3 < t ^ 2 → (s + t) ^ 2 < 4.3 → s * t < 0 := fun s t hs ht hst => by
-      by_contra hcon
-      have h1 : 1.3 < s * t := by
-        have h2 : (1.3 : ℝ) ^ 2 < (s * t) ^ 2 := by rw [mul_pow]; nlinarith
-        exact lt_of_pow_lt_pow_left₀ 2 (not_lt.1 hcon) h2
-      nlinarith
-    have k1 := key x y a₁ a₂ (by rwa [neg_sq] at b₃)
-    have k2 := key x (-(x + y)) a₁ a₃ (by rwa [show x + -(x + y) = -y by ring, neg_sq])
-    have k3 := key y (-(x + y)) a₂ a₃ (by rwa [show y + -(x + y) = -x by ring, neg_sq])
-    nlinarith
 
 /-! ## All boxes -/
 
@@ -212,9 +194,9 @@ private theorem criticalWavevectors_channel (Lx Lz q : ℝ) : (couette Lx Lz q).
   simp only [waveViscosity_channel, supViscosity_channel]
   rfl
 
-private theorem hypothesis_channel (Lx Lz q : ℝ) : (couette Lx Lz q).HypothesisH1 ∧ (couette Lx Lz q).HypothesisH2 := by
-  obtain ⟨⟨h1, h2, h3⟩, h4⟩ := hypothesis_flow
-  refine ⟨⟨?_, ?_, fun k hk => ?_⟩, ?_⟩
+private theorem hypothesis_channel (Lx Lz q : ℝ) : (couette Lx Lz q).HypothesisH1 := by
+  obtain ⟨h1, h2, h3⟩ := hypothesis_flow
+  refine ⟨?_, ?_, fun k hk => ?_⟩
   · rwa [criticalWavevectors_channel]
   · rwa [criticalWavevectors_channel]
   · rw [criticalWavevectors_channel] at hk
@@ -222,8 +204,6 @@ private theorem hypothesis_channel (Lx Lz q : ℝ) : (couette Lx Lz q).Hypothesi
     rw [← supViscosity_channel Lx Lz q, 
       ← show (spaceVk (.channel Lx Lz) k : Submodule ℂ (WavePair (.channel 1 1))) = spaceVk flow.domain k from spaceVk_channel Lx Lz k] at h
     exact h
-  · rw [ShearFlow.HypothesisH2, criticalWavevectors_channel]
-    exact h4
 
 /-! ## An upper bound for the critical viscosity -/
 
@@ -266,10 +246,57 @@ private theorem supViscosity_flow_lt : flow.supViscosity < 0.0514 := by
 theorem criticalViscosity_couette_lt {Lx Lz : ℝ} (hLx : 0 < Lx) (hLz : 0 < Lz) : (couette Lx Lz 0).criticalViscosity < 0.0514 :=
   (criticalViscosity_le_supViscosity flow flow_admissible (.channel Lx Lz) ⟨hLx, hLz⟩ Iff.rfl).trans_lt supViscosity_flow_lt
 
+/-! ## The bounds `20.66 < R^* < 20.67` -/
+
+private theorem supViscosity_flow_le : flow.supViscosity ≤ 256 / 5289 := by
+  by_contra hcon
+  obtain ⟨k, hk⟩ := criticalWavevectors_nonempty flow flow_admissible
+  obtain ⟨h₁, h₂⟩ := snd_sq hk
+  have hb := snd_ne_zero hk
+  have hk' : (0, k.2) ∈ flow.criticalWavevectors := by rwa [← fst_eq_zero hk]
+  have g₁ : 145 / 128 ≤ |k.2| := by
+    by_contra h
+    have := pow_lt_pow_left₀ (not_le.1 h) (abs_nonneg _) two_ne_zero
+    rw [sq_abs] at this
+    norm_num at this h₁
+    linarith
+  have g₂ : |k.2| ≤ 133 / 64 := by
+    by_contra h
+    have := pow_lt_pow_left₀ (not_le.1 h) (by norm_num) two_ne_zero
+    rw [sq_abs] at this
+    norm_num at this h₂
+    linarith
+  exact not_critical (by positivity) (pairGap_zero ⟨_, sub_pos.2 (not_le.1 hcon), fun v η hv hη _ => by have := near_nonneg hv hη g₁ g₂; linarith⟩) hk'
+
+private theorem lt_supViscosity_flow : 1 / 20.67 < flow.supViscosity := by
+  by_contra hcon
+  obtain ⟨f, η, hf, hη, h⟩ := exists_negative_pair
+  have h1 := pairForm_nonneg_flow (39 / 25) (by norm_num) f η hf hη
+  have h0 : 0 ≤ pairDiss ((39 / 25) ^ 2) f η := by rw [Poiseuille.diss_split hf hη]; exact add_nonneg (Poiseuille.rD_nonneg _ _ _) (Poiseuille.rD_nonneg _ _ _)
+  have h2 := mul_le_mul_of_nonneg_right (not_lt.1 hcon) h0
+  generalize pairDiss ((39 / 25) ^ 2) f η = D at h h1 h2
+  generalize pairProd 0 (39 / 25) f η = P at h h1
+  generalize flow.supViscosity = s at h1 h2
+  linarith
+
+theorem numbers_channel (Lx Lz q : ℝ) :
+    20.66 < (couette Lx Lz q).leastEnergyLimit ∧ (couette Lx Lz q).leastEnergyLimit < 20.67 ∧ ∀ k ∈ (couette Lx Lz q).criticalWavevectors, k.1 = 0 := by
+  have h1 := lt_supViscosity_flow
+  have h2 := supViscosity_flow_le
+  have h0 : 0 < flow.supViscosity := lt_trans (by norm_num) h1
+  rw [ShearFlow.leastEnergyLimit, supViscosity_channel, criticalWavevectors_channel]
+  refine ⟨?_, ?_, fun k hk => fst_eq_zero hk⟩
+  · rw [lt_div_iff₀ h0]; linarith
+  · rw [div_lt_iff₀ h0]; rw [div_lt_iff₀ (by norm_num)] at h1; linarith
+
 end Couette
 
 /-- **Proposition 1**, plane Couette flow. -/
-theorem prop_H1_couette_proof (Lx Lz q : ℝ) : (couette Lx Lz q).HypothesisH1 ∧ (couette Lx Lz q).HypothesisH2 :=
+theorem prop_H1_couette_proof (Lx Lz q : ℝ) : (couette Lx Lz q).HypothesisH1 :=
   Couette.hypothesis_channel Lx Lz q
+
+theorem prop_H1_couette_numbers_proof (Lx Lz q : ℝ) :
+    20.66 < (couette Lx Lz q).leastEnergyLimit ∧ (couette Lx Lz q).leastEnergyLimit < 20.67 ∧ ∀ k ∈ (couette Lx Lz q).criticalWavevectors, k.1 = 0 :=
+  Couette.numbers_channel Lx Lz q
 
 end ShearStability

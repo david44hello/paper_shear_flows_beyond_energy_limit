@@ -25,7 +25,9 @@ public import ShearStability.Pipe.Data.L1005.Main
 public import Mathlib.MeasureTheory.Integral.Average
 
 /-!
-# The statements of Theorems 1 to 6, of Proposition 1, and of the facts of Sections 2, 4 and 5 that go with them
+# The statements of Theorems 1, 2, 3, 5, 6 and 7, of Proposition 1, and of the facts of Sections 2, 4, 5 and 6 that go with them
+
+The numbers are those of version 3 of the paper. Theorem 4 of the paper is not formalized. All periods are positive, except in Proposition 1 and in the bounds for `R^*` after it, where they play no role.
 -/
 
 @[expose] public section
@@ -106,23 +108,29 @@ theorem least_energy_limit (F : ShearFlow) (hF : F.Admissible) :
       ∀ D : Domain, ¬ D.IsPeriodic → (D.IsPipe ↔ F.domain.IsPipe) → (F.withDomain D).energyLimit = F.leastEnergyLimit :=
   least_energy_limit_proof F hF
 
-/-- **Theorem 4.** Take a flow of Section 2 with `U` and `q` as in Theorem 2, and assume (H1) and (H2). There are a margin `δ > 0` and a rate `rate > 0`,
+/-- **Theorem 5.** Take a flow of Section 2 with `U` and `q` as in Theorem 2, and assume (H) (`HypothesisH1`). There are a margin `δ > 0` and a rate `rate > 0`,
 depending on `U` and `q` only, such that for `0 < R ≤ R^* + δ` and for all periods, and also in the infinite channel or pipe, every solution decays like
 `‖u(t)‖ ≤ 2 exp(-rate t) ‖u(0)‖`, whatever its size. So `R_G ≥ R^* + δ` for all periods. The periods of `F.domain` play no role in `R^*`, `δ` and `rate`,
-only whether `F.domain` is a channel or a pipe. The proof in the library does not use (H2) (`thm_periods_of_H1`). -/
+only whether `F.domain` is a channel or a pipe. -/
 theorem thm_periods (F : ShearFlow) (hF : F.Admissible) (hwall : F.ShearAtWall) (htilt : F.TiltNonzero)
-    (h₁ : F.HypothesisH1) (_h₂ : F.HypothesisH2) :
+    (h : F.HypothesisH1) :
     ∃ δ > 0, ∃ rate > 0, ∀ D : Domain, D.PosPeriods → (D.IsPipe ↔ F.domain.IsPipe) →
       (∀ R, 0 < R → R ≤ F.leastEnergyLimit + δ → ∀ u G, (F.withDomain D).IsLerayHopf (1 / R) u G →
         ∀ t, 0 ≤ t → ‖u t‖ ≤ 2 * Real.exp (-rate * t) * ‖u 0‖) ∧
       ((F.leastEnergyLimit + δ : ℝ) : EReal) ≤ (F.withDomain D).globalLimit :=
-  thm_periods_of_H1 F hF hwall htilt h₁
+  thm_periods_proof F hF hwall htilt h
 
-/-- **Proposition 1**, plane Couette flow: (H1) and (H2) hold, at every rotation number. -/
-theorem prop_H1_couette (Lx Lz q : ℝ) : (couette Lx Lz q).HypothesisH1 ∧ (couette Lx Lz q).HypothesisH2 :=
+/-- **Proposition 1**, plane Couette flow: (H) holds, at every rotation number. -/
+theorem prop_H1_couette (Lx Lz q : ℝ) : (couette Lx Lz q).HypothesisH1 :=
   prop_H1_couette_proof Lx Lz q
 
-/-- **Theorem 4 for plane Couette flow**, without further hypotheses, at every rotation number `q ≠ 1/2`, for all periods and in the infinite
+/-- The bounds that the paper gives after Proposition 1 for plane Couette flow, `20.66 < R^* < 20.67`. And every critical wavevector has the form `(0, b)`. -/
+theorem prop_H1_couette_numbers (Lx Lz q : ℝ) :
+    20.66 < (couette Lx Lz q).leastEnergyLimit ∧ (couette Lx Lz q).leastEnergyLimit < 20.67 ∧
+      ∀ k ∈ (couette Lx Lz q).criticalWavevectors, k.1 = 0 :=
+  prop_H1_couette_numbers_proof Lx Lz q
+
+/-- **Theorem 5 for plane Couette flow**, without further hypotheses, at every rotation number `q ≠ 1/2`, for all periods and in the infinite
 channel. -/
 theorem thm_periods_couette (q : ℝ) (hq : q ≠ 1 / 2) :
     ∃ δ > 0, ∃ rate > 0, ∀ D : Domain, D.PosPeriods → ¬ D.IsPipe →
@@ -131,21 +139,21 @@ theorem thm_periods_couette (q : ℝ) (hq : q ≠ 1 / 2) :
           ∀ t, 0 ≤ t → ‖u t‖ ≤ 2 * Real.exp (-rate * t) * ‖u 0‖) ∧
       (((couette 1 1 q).leastEnergyLimit + δ : ℝ) : EReal) ≤ ((couette 1 1 q).withDomain D).globalLimit := by
   obtain ⟨δ, hδ, rate, hrate, h⟩ := thm_periods (couette 1 1 q) (couette_admissible one_pos one_pos q)
-    (couette_shearAtWall 1 1 q) (couette_tiltNonzero 1 1 hq) (prop_H1_couette 1 1 q).1 (prop_H1_couette 1 1 q).2
+    (couette_shearAtWall 1 1 q) (couette_tiltNonzero 1 1 hq) (prop_H1_couette 1 1 q)
   exact ⟨δ, hδ, rate, hrate, fun D hD hpipe => h D hD ⟨fun hp => (hpipe hp).elim, fun hp => hp.elim⟩⟩
 
-/-- **Proposition 1**, plane Poiseuille flow: (H1) and (H2) hold, at every rotation number. -/
-theorem prop_H1_poiseuille (Lx Lz q : ℝ) : (poiseuille Lx Lz q).HypothesisH1 ∧ (poiseuille Lx Lz q).HypothesisH2 :=
+/-- **Proposition 1**, plane Poiseuille flow: (H) holds, at every rotation number. -/
+theorem prop_H1_poiseuille (Lx Lz q : ℝ) : (poiseuille Lx Lz q).HypothesisH1 :=
   prop_H1_poiseuille_proof Lx Lz q
 
-/-- The bounds that the paper gives after Proposition 1 for plane Poiseuille flow, `49.45 < R^* < 49.72`. And every critical wavevector has the form
-`(0, b)` with `3/2 < |b| < 11/4`. The paper has the narrower range `13/8 ≤ |b| ≤ 5/2`. -/
+/-- The bounds that the paper gives after Proposition 1 for plane Poiseuille flow, `49.60 < R^* < 49.70`. And every critical wavevector has the form
+`(0, b)`. -/
 theorem prop_H1_poiseuille_numbers (Lx Lz q : ℝ) :
-    49.45 < (poiseuille Lx Lz q).leastEnergyLimit ∧ (poiseuille Lx Lz q).leastEnergyLimit < 49.72 ∧
-      ∀ k ∈ (poiseuille Lx Lz q).criticalWavevectors, k.1 = 0 ∧ 3 / 2 < |k.2| ∧ |k.2| < 11 / 4 :=
+    49.60 < (poiseuille Lx Lz q).leastEnergyLimit ∧ (poiseuille Lx Lz q).leastEnergyLimit < 49.70 ∧
+      ∀ k ∈ (poiseuille Lx Lz q).criticalWavevectors, k.1 = 0 :=
   prop_H1_poiseuille_numbers_proof Lx Lz q
 
-/-- **Theorem 4 for plane Poiseuille flow**, without further hypotheses, at every rotation number, for all periods and in the infinite channel. -/
+/-- **Theorem 5 for plane Poiseuille flow**, without further hypotheses, at every rotation number, for all periods and in the infinite channel. -/
 theorem thm_periods_poiseuille (q : ℝ) :
     ∃ δ > 0, ∃ rate > 0, ∀ D : Domain, D.PosPeriods → ¬ D.IsPipe →
       (∀ R, 0 < R → R ≤ (poiseuille 1 1 q).leastEnergyLimit + δ →
@@ -153,20 +161,20 @@ theorem thm_periods_poiseuille (q : ℝ) :
           ∀ t, 0 ≤ t → ‖u t‖ ≤ 2 * Real.exp (-rate * t) * ‖u 0‖) ∧
       (((poiseuille 1 1 q).leastEnergyLimit + δ : ℝ) : EReal) ≤ ((poiseuille 1 1 q).withDomain D).globalLimit := by
   obtain ⟨δ, hδ, rate, hrate, h⟩ := thm_periods (poiseuille 1 1 q) (poiseuille_admissible one_pos one_pos q)
-    (poiseuille_shearAtWall 1 1 q) (poiseuille_tiltNonzero 1 1 q) (prop_H1_poiseuille 1 1 q).1 (prop_H1_poiseuille 1 1 q).2
+    (poiseuille_shearAtWall 1 1 q) (poiseuille_tiltNonzero 1 1 q) (prop_H1_poiseuille 1 1 q)
   exact ⟨δ, hδ, rate, hrate, fun D hD hpipe => h D hD ⟨fun hp => (hpipe hp).elim, fun hp => hp.elim⟩⟩
 
-/-- **Proposition 1**, pipe flow: (H1) and (H2) hold. -/
-theorem prop_H1_pipe (Lx : ℝ) : (pipeFlow Lx).HypothesisH1 ∧ (pipeFlow Lx).HypothesisH2 :=
+/-- **Proposition 1**, pipe flow: (H) holds. -/
+theorem prop_H1_pipe (Lx : ℝ) : (pipeFlow Lx).HypothesisH1 :=
   prop_H1_pipe_proof Lx
 
-/-- The bounds that the paper gives after Proposition 1 for pipe flow, `81.40 < R^* < 81.60`. And every critical wavevector has the form `(a, ±1)`
-with `|a| < 5/2`. The paper has the narrower range `0.875 < |a| < 1.3125`. -/
-theorem prop_H1_pipe_numbers (Lx : ℝ) : 81.40 < (pipeFlow Lx).leastEnergyLimit ∧ (pipeFlow Lx).leastEnergyLimit < 81.60 ∧
-    ∀ k ∈ (pipeFlow Lx).criticalWavevectors, (k.2 = 1 ∨ k.2 = -1) ∧ |k.1| < 5 / 2 :=
+/-- The bounds that the paper gives after Proposition 1 for pipe flow, `81.40 < R^* < 81.55`. And every critical wavevector has the form
+`(a, ±1)`. -/
+theorem prop_H1_pipe_numbers (Lx : ℝ) : 81.40 < (pipeFlow Lx).leastEnergyLimit ∧ (pipeFlow Lx).leastEnergyLimit < 81.55 ∧
+    ∀ k ∈ (pipeFlow Lx).criticalWavevectors, k.2 = 1 ∨ k.2 = -1 :=
   prop_H1_pipe_numbers_proof Lx
 
-/-- **Theorem 4 for pipe flow**, without further hypotheses, for all periods and in the infinite pipe. -/
+/-- **Theorem 5 for pipe flow**, without further hypotheses, for all periods and in the infinite pipe. -/
 theorem thm_periods_pipe :
     ∃ δ > 0, ∃ rate > 0, ∀ D : Domain, D.PosPeriods → D.IsPipe →
       (∀ R, 0 < R → R ≤ (pipeFlow 1).leastEnergyLimit + δ →
@@ -174,10 +182,10 @@ theorem thm_periods_pipe :
           ∀ t, 0 ≤ t → ‖u t‖ ≤ 2 * Real.exp (-rate * t) * ‖u 0‖) ∧
       (((pipeFlow 1).leastEnergyLimit + δ : ℝ) : EReal) ≤ ((pipeFlow 1).withDomain D).globalLimit := by
   obtain ⟨δ, hδ, rate, hrate, h⟩ := thm_periods (pipeFlow 1) (pipeFlow_admissible one_pos) (pipeFlow_shearAtWall 1) (pipeFlow_tiltNonzero 1)
-    (prop_H1_pipe 1).1 (prop_H1_pipe 1).2
+    (prop_H1_pipe 1)
   exact ⟨δ, hδ, rate, hrate, fun D hD hpipe => h D hD ⟨fun _ => trivial, fun _ => hpipe⟩⟩
 
-/-- **Theorem 5.** Plane Couette flow without rotation, with spanwise period `1.2 π` and streamwise period `1.75 π`, `2 π`, `3 π` or `4 π`, is
+/-- **Theorem 6.** Plane Couette flow without rotation, with spanwise period `1.2 π` and streamwise period `1.75 π`, `2 π`, `3 π` or `4 π`, is
 globally stable for every `0 < R ≤ R_c`, with `R_c = 24.25`, `23.63`, `22.07`, `21.50`. -/
 theorem thm_numbers (i : Fin 4) (R : ℝ) (hR : 0 < R) (hRc : R ≤ (couetteTable i).2) :
     (couette ((couetteTable i).1 * Real.pi) (1.2 * Real.pi) 0).GloballyStable (1 / R) := by
@@ -198,7 +206,7 @@ theorem thm_numbers (i : Fin 4) (R : ℝ) (hR : 0 < R) (hRc : R ≤ (couetteTabl
   · refine (ShearFlow.stable_above (couette ((couetteTable i).1 * Real.pi) (1.2 * Real.pi) 0) (Roll.admissible_couette hpos hpos' 0) trivial ?_).1
     exact lt_of_lt_of_le (Couette.criticalViscosity_couette_lt hpos hpos') (le_trans (by norm_num) h)
 
-/-- The bounds of Theorem 5 lie beyond the energy limit: in these boxes `R_E < 20.7315`, so the range of global stability is larger than the
+/-- The bounds of Theorem 6 lie beyond the energy limit: in these boxes `R_E < 20.7315`, so the range of global stability is larger than the
 range of the energy method by the factors `1.169`, `1.139`, `1.064`, `1.037` at least. -/
 theorem numbers_beyond_energy_limit (i : Fin 4) :
     0 < (couette ((couetteTable i).1 * Real.pi) (1.2 * Real.pi) 0).energyLimit ∧
@@ -214,7 +222,7 @@ theorem numbers_beyond_energy_limit (i : Fin 4) :
   intro h₀ h₁
   fin_cases i <;> norm_num [couetteTable] at h₁ ⊢ <;> linarith
 
-/-- **Theorem 6.** Pipe flow `U = 1 - r²` with the period `L_x = 2 π / a₀`, `a₀ = 5/2`, `1`, `5/8`, `1/2` or `5/16`, is globally stable for every `0 < R ≤ R_c`, with
+/-- **Theorem 7.** Pipe flow `U = 1 - r²` with the period `L_x = 2 π / a₀`, `a₀ = 5/2`, `1`, `5/8`, `1/2` or `5/16`, is globally stable for every `0 < R ≤ R_c`, with
 `R_c = 87.3`, `82.7`, `82.3`, `82.2`, `82.0`. -/
 theorem thm_pipe (i : Fin 5) (R : ℝ) (hR : 0 < R) (hRc : R ≤ (pipeTable i).2) : (pipeFlow (2 * Real.pi / (pipeTable i).1)).GloballyStable (1 / R) := by
   have hν : 1 / (pipeTable i).2 ≤ 1 / R := one_div_le_one_div_of_le hR hRc
@@ -230,7 +238,7 @@ theorem thm_pipe (i : Fin 5) (R : ℝ) (hR : 0 < R) (hRc : R ≤ (pipeTable i).2
   · have h := Cert.PipeData.L1005.stable (ν := 1 / R) (le_trans (by norm_num [pipeTable]) hν)
     rwa [show (((5 : ℕ) : ℝ) / ((16 : ℕ) : ℝ)) = (pipeTable 4).1 by norm_num [pipeTable]] at h
 
-/-- The bounds of Theorem 6 lie beyond the energy limit: for these five lengths `R_E` is less than `82.88`, `81.545`, `81.634`, `81.545` and `81.591`, so
+/-- The bounds of Theorem 7 lie beyond the energy limit: for these five lengths `R_E` is less than `82.88`, `81.545`, `81.634`, `81.545` and `81.591`, so
 the range of global stability is larger than the range of the energy method by the factors `1.053`, `1.014`, `1.008`, `1.008`, `1.005` at least. -/
 theorem pipe_beyond_energy_limit (i : Fin 5) :
     0 < (pipeFlow (2 * Real.pi / (pipeTable i).1)).energyLimit ∧

@@ -4,7 +4,7 @@ module
 public import ShearStability.Periods.GapWindow
 
 /-!
-# Critical wavevectors: they exist, and a test for the hypothesis (H1)
+# Critical wavevectors: they exist, and a test for the condition (H)
 -/
 
 @[expose] public section

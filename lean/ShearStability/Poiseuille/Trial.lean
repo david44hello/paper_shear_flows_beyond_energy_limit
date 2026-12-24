@@ -5,7 +5,7 @@ public import ShearStability.Poiseuille.Pair
 public import ShearStability.Numbers.WallCut
 
 /-!
-# A pair of test functions with a negative energy form at `ν = 1 / 49.72`
+# A pair of test functions with a negative energy form at `ν = 1 / 49.70`
 -/
 
 @[expose] public section
@@ -44,13 +44,13 @@ private noncomputable def energyDensity (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
       4 * y ^ 2 * profP y * w₂
   let h₀ := (1 - y ^ 2) * profQ y * w₀
   let h₁ := profH' y * w₀ + -2 * y * profQ y * w₁
-  25 / 1243 *
+  10 / 497 *
       (u₂ ^ 2 + 2 * (51 / 25 : ℝ) ^ 2 * u₁ ^ 2 + (51 / 25 : ℝ) ^ 4 * u₀ ^ 2 + h₁ ^ 2 + (51 / 25 : ℝ) ^ 2 * h₀ ^ 2) +
     51 / 25 * (-2 * y * (h₀ * u₀))
 
 private noncomputable def energyPrim (y : ℝ) : ℝ :=
-  (-30004275069 / 25248437500) * y ^ 13 + (121575023847 / 21364062500) * y ^ 11 - (7854077817 / 1942187500) * y ^ 9 -
-    (19593054369 / 1942187500) * y ^ 7 + (95744754891 / 4855468750) * y ^ 5 - (5642208977 / 485546875) * y ^ 3 + (29723926 / 19421875) * y
+  (-14995992672 / 12619140625) * y ^ 13 + (8680767273 / 1525390625) * y ^ 11 - (3925055646 / 970703125) * y ^ 9 -
+    (68557840929 / 6794921875) * y ^ 7 + (95713347816 / 4853515625) * y ^ 5 - (11280516454 / 970703125) * y ^ 3 + (59447852 / 38828125) * y
 
 private lemma hasDerivAt_term (c : ℝ) (n : ℕ) (y : ℝ) :
     HasDerivAt (fun x : ℝ => c * x ^ (n + 1)) (c * ((n + 1 : ℕ) : ℝ) * y ^ n) y := by
@@ -234,7 +234,7 @@ private lemma continuous_energyDensity : Continuous energyDensity := by
     (continuous_const.mul ((continuous_const.mul hy).mul (hh0.mul hu0)))
 
 private lemma form_eq_integral_energyDensity {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
-    25 / 1243 * rD (51 / 25) (cutU δ) (cutH δ) + 51 / 25 * rP (cutU δ) (cutH δ) =
+    10 / 497 * rD (51 / 25) (cutU δ) (cutH δ) + 51 / 25 * rP (cutU δ) (cutH δ) =
       ∫ y in (-1 : ℝ)..1, energyDensity (y, Roll.weights ((1 - y ^ 2) / δ)) := by
   have hU2 : IsReal2 (cutU δ) := by
     simpa [Complex.ofReal_re] using (isReal2_part (isLineTest_cutU hδ0 hδ1)).1
@@ -243,7 +243,7 @@ private lemma form_eq_integral_energyDensity {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : 
   obtain ⟨hU0, hU1, hU2'⟩ := hU2.conts
   obtain ⟨hH0, hH1'⟩ := hH1.conts
   have hD_cont : Continuous (fun y : ℝ =>
-      25 / 1243 * (deriv (deriv (cutU δ)) y ^ 2 + 2 * (51 / 25 : ℝ) ^ 2 * deriv (cutU δ) y ^ 2 +
+      10 / 497 * (deriv (deriv (cutU δ)) y ^ 2 + 2 * (51 / 25 : ℝ) ^ 2 * deriv (cutU δ) y ^ 2 +
         (51 / 25 : ℝ) ^ 4 * cutU δ y ^ 2 + deriv (cutH δ) y ^ 2 + (51 / 25 : ℝ) ^ 2 * cutH δ y ^ 2)) :=
     continuous_const.mul
       (((((hU2'.pow 2).add (continuous_const.mul (hU1.pow 2))).add
@@ -262,12 +262,12 @@ private lemma hasDerivAt_energyPrim (y : ℝ) :
     HasDerivAt energyPrim (energyDensity (y, 1, 0, 0)) y := by
   unfold energyPrim
   have h :=
-    ((((((hasDerivAt_term (-30004275069 / 25248437500) 12 y).add (hasDerivAt_term (121575023847 / 21364062500) 10 y)).sub
-      (hasDerivAt_term (7854077817 / 1942187500) 8 y)).sub
-      (hasDerivAt_term (19593054369 / 1942187500) 6 y)).add
-      (hasDerivAt_term (95744754891 / 4855468750) 4 y)).sub
-      (hasDerivAt_term (5642208977 / 485546875) 2 y)).add
-      ((hasDerivAt_id' y).const_mul (29723926 / 19421875))
+    ((((((hasDerivAt_term (-14995992672 / 12619140625) 12 y).add (hasDerivAt_term (8680767273 / 1525390625) 10 y)).sub
+      (hasDerivAt_term (3925055646 / 970703125) 8 y)).sub
+      (hasDerivAt_term (68557840929 / 6794921875) 6 y)).add
+      (hasDerivAt_term (95713347816 / 4853515625) 4 y)).sub
+      (hasDerivAt_term (11280516454 / 970703125) 2 y)).add
+      ((hasDerivAt_id' y).const_mul (59447852 / 38828125))
   convert h using 1
   unfold energyDensity profP profQ profW profW' profH'
   dsimp only
@@ -275,7 +275,7 @@ private lemma hasDerivAt_energyPrim (y : ℝ) :
   ring
 
 private lemma integral_energyDensity_limit :
-    (∫ y in (-1 : ℝ)..1, energyDensity (y, 1, 0, 0)) = -507579062 / 347166015625 := by
+    (∫ y in (-1 : ℝ)..1, energyDensity (y, 1, 0, 0)) = -968787268 / 4858369140625 := by
   have hcont : Continuous (fun y : ℝ => energyDensity (y, 1, 0, 0)) :=
     continuous_energyDensity.comp (by fun_prop)
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ => hasDerivAt_energyPrim y) (ii hcont)]
@@ -284,18 +284,18 @@ private lemma integral_energyDensity_limit :
 
 private lemma real_pair_form {F E : ℝ → ℝ}
     (hF : IsLineTest (fun y => (F y : ℂ))) (hE : IsLineTest (fun y => (E y : ℂ))) :
-    25 / 1243 * pairDiss ((51 / 25) ^ 2) (fun y => (F y : ℂ)) (fun y => (E y : ℂ)) +
+    10 / 497 * pairDiss ((51 / 25) ^ 2) (fun y => (F y : ℂ)) (fun y => (E y : ℂ)) +
         prodW 0 (51 / 25) (fun y => (F y : ℂ)) (fun y => (E y : ℂ)) =
-      25 / 1243 * rD (51 / 25) F E + 51 / 25 * rP F E := by
+      10 / 497 * rD (51 / 25) F E + 51 / 25 * rP F E := by
   rw [diss_split hF hE (51 / 25), prod_split hF hE 0 (51 / 25)]
   simp only [Complex.ofReal_re, Complex.ofReal_im, rD_zero, rP_zero_left,
     zero_mul, add_zero, zero_add]
 
-/-- The energy form of plane Poiseuille flow at `ν = 1 / 49.72` and `b = 2.04` has a negative value. -/
-theorem exists_negative_pair : ∃ f η : ℝ → ℂ, IsLineTest f ∧ IsLineTest η ∧ 25 / 1243 * pairDiss ((51 / 25) ^ 2) f η + prodW 0 (51 / 25) f η < 0 := by
+/-- The energy form of plane Poiseuille flow at `ν = 1 / 49.70` and `b = 2.04` has a negative value. -/
+theorem exists_negative_pair : ∃ f η : ℝ → ℂ, IsLineTest f ∧ IsLineTest η ∧ 10 / 497 * pairDiss ((51 / 25) ^ 2) f η + prodW 0 (51 / 25) f η < 0 := by
   have hlim :
       Tendsto (fun δ : ℝ => ∫ y in (-1 : ℝ)..1, energyDensity (y, Roll.weights ((1 - y ^ 2) / δ)))
-        (𝓝[>] (0 : ℝ)) (𝓝 (-507579062 / 347166015625 : ℝ)) := by
+        (𝓝[>] (0 : ℝ)) (𝓝 (-968787268 / 4858369140625 : ℝ)) := by
     rw [← integral_energyDensity_limit]
     exact Roll.tendsto_integral_weights continuous_energyDensity
   have hmem :

@@ -5,7 +5,7 @@ public import ShearStability.Abstract.JetSquares
 public import ShearStability.Poiseuille.Bounds
 
 /-!
-# The hypotheses (H1) and (H2) for plane Poiseuille flow
+# The condition (H) for plane Poiseuille flow
 -/
 
 @[expose] public section
@@ -296,9 +296,9 @@ theorem criticalWavevectors_channel (Lx Lz q : ℝ) : (poiseuille Lx Lz q).criti
   simp only [waveViscosity_channel, supViscosity_channel]
   rfl
 
-theorem hypothesis_channel (Lx Lz q : ℝ) : (poiseuille Lx Lz q).HypothesisH1 ∧ (poiseuille Lx Lz q).HypothesisH2 := by
+theorem hypothesis_channel (Lx Lz q : ℝ) : (poiseuille Lx Lz q).HypothesisH1 := by
   obtain ⟨h1, h2, h3⟩ := hypothesisH1_flow
-  refine ⟨⟨?_, ?_, fun k hk => ?_⟩, ?_⟩
+  refine ⟨?_, ?_, fun k hk => ?_⟩
   · rwa [criticalWavevectors_channel]
   · rwa [criticalWavevectors_channel]
   · rw [criticalWavevectors_channel] at hk
@@ -306,23 +306,21 @@ theorem hypothesis_channel (Lx Lz q : ℝ) : (poiseuille Lx Lz q).HypothesisH1 �
     rw [← supViscosity_channel Lx Lz q,
       ← show (spaceVk (.channel Lx Lz) k : Submodule ℂ (WavePair (.channel 1 1))) = spaceVk flow.domain k from spaceVk_channel Lx Lz k] at h
     exact h
-  · rw [ShearFlow.HypothesisH2, criticalWavevectors_channel]
-    exact hypothesisH2_flow
 
 end Poiseuille
 
 /-- **Proposition 1**, plane Poiseuille flow. -/
-theorem prop_H1_poiseuille_proof (Lx Lz q : ℝ) : (poiseuille Lx Lz q).HypothesisH1 ∧ (poiseuille Lx Lz q).HypothesisH2 :=
+theorem prop_H1_poiseuille_proof (Lx Lz q : ℝ) : (poiseuille Lx Lz q).HypothesisH1 :=
   Poiseuille.hypothesis_channel Lx Lz q
 
 theorem prop_H1_poiseuille_numbers_proof (Lx Lz q : ℝ) :
-    49.45 < (poiseuille Lx Lz q).leastEnergyLimit ∧ (poiseuille Lx Lz q).leastEnergyLimit < 49.72 ∧
-      ∀ k ∈ (poiseuille Lx Lz q).criticalWavevectors, k.1 = 0 ∧ 3 / 2 < |k.2| ∧ |k.2| < 11 / 4 := by
+    49.60 < (poiseuille Lx Lz q).leastEnergyLimit ∧ (poiseuille Lx Lz q).leastEnergyLimit < 49.70 ∧
+      ∀ k ∈ (poiseuille Lx Lz q).criticalWavevectors, k.1 = 0 := by
   have h1 := Poiseuille.supViscosity_gt'
   have h2 := Poiseuille.supViscosity_le
   have h0 : 0 < Poiseuille.flow.supViscosity := lt_trans (by norm_num) h1
   rw [ShearFlow.leastEnergyLimit, Poiseuille.supViscosity_channel, Poiseuille.criticalWavevectors_channel]
-  refine ⟨?_, ?_, fun k hk => ⟨Poiseuille.fst_eq_zero hk, Poiseuille.snd_abs hk⟩⟩
+  refine ⟨?_, ?_, fun k hk => Poiseuille.fst_eq_zero hk⟩
   · rw [lt_div_iff₀ h0]; linarith
   · rw [div_lt_iff₀ h0]; rw [div_lt_iff₀ (by norm_num)] at h1; linarith
 

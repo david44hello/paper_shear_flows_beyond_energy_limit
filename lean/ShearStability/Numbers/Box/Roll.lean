@@ -4,7 +4,7 @@ module
 public import ShearStability.Numbers.Box.Poly
 
 /-!
-# The roll of Theorem 5
+# The roll of Theorem 6
 
 The profile of the roll with its derivatives, its coupling, and a polynomial bound of the coupling. The same for all four boxes.
 -/

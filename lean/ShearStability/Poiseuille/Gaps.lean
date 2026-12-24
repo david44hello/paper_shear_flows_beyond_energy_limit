@@ -65,8 +65,8 @@ theorem nonneg_flow {b : ℝ} (hb : b ≠ 0) {f η : ℝ → ℂ} (hf : IsLineTe
 theorem diss_nonneg {f η : ℝ → ℂ} (hf : IsLineTest f) (hη : IsLineTest η) (b : ℝ) : 0 ≤ pairDiss (b ^ 2) f η := by
   rw [diss_split hf hη]; exact add_nonneg (rD_nonneg _ _ _) (rD_nonneg _ _ _)
 
-/-- The critical viscosity is above `1 / 49.72`. -/
-theorem supViscosity_gt' : 1 / 49.72 < flow.supViscosity := by
+/-- The critical viscosity is above `1 / 49.70`. -/
+theorem supViscosity_gt' : 1 / 49.70 < flow.supViscosity := by
   by_contra hcon
   obtain ⟨f, η, hf, hη, h⟩ := exists_negative_pair
   have h1 := nonneg_flow (b := 51 / 25) (by norm_num) hf hη
@@ -164,15 +164,5 @@ theorem simple_flow {k : ℝ × ℝ} (hk : k ∈ flow.criticalWavevectors) :
   obtain ⟨ε, hε, h⟩ := gapOn_of_pairGap (by positivity) (pairGap_zero (b := k.2) (P := fun f => ∫ y in (-1 : ℝ)..1, f y = 0) fun f η hf hη h0 => kernel_nonneg hf hη h0 k.2)
   rw [show k = (0, k.2) from Prod.ext (fst_eq_zero hk) rfl]
   exact ⟨ε, hε, fun ψ hψ h0 => h ψ hψ (by have h1 : ℓ ψ = 0 := h0; rwa [hℓ ψ hψ.smooth.continuous] at h1)⟩
-
-/-- (H2): three numbers with `3/2 < |b| < 11/4` do not add up to zero. -/
-theorem hypothesisH2_flow : flow.HypothesisH2 := by
-  intro k₁ h₁ k₂ h₂ k₃ h₃ hsum
-  obtain ⟨a₁, b₁⟩ := snd_abs h₁
-  obtain ⟨a₂, b₂⟩ := snd_abs h₂
-  obtain ⟨a₃, b₃⟩ := snd_abs h₃
-  have hs : k₁.2 + k₂.2 + k₃.2 = 0 := congrArg Prod.snd hsum
-  rcases abs_cases k₁.2 with ⟨c₁, _⟩ | ⟨c₁, _⟩ <;> rcases abs_cases k₂.2 with ⟨c₂, _⟩ | ⟨c₂, _⟩ <;> rcases abs_cases k₃.2 with ⟨c₃, _⟩ | ⟨c₃, _⟩ <;>
-    rw [c₁] at a₁ b₁ <;> rw [c₂] at a₂ b₂ <;> rw [c₃] at a₃ b₃ <;> linarith
 
 end ShearStability.Poiseuille

@@ -5,7 +5,7 @@ public import ShearStability.Periods.Wave
 public import ShearStability.Periods.WideMeasure
 
 /-!
-# Elementary facts on fields with one wavevector, and the critical fields under (H1)
+# Elementary facts on fields with one wavevector, and the critical fields under (H)
 -/
 
 @[expose] public section
@@ -344,7 +344,7 @@ theorem ShearFlow.waveViscosity_le_supViscosity (F : ShearFlow) (hF : F.Admissib
   rintro r ⟨v, hv, -, rfl⟩
   exact hM l v hv
 
-/-- `ν^*` is the energy limit for every single wavevector. -/
+/-- At the viscosity `ν^*` the energy form is nonnegative for every wavevector `k ≠ 0`. -/
 theorem waveEnergy_nonneg (F : ShearFlow) (hF : F.Admissible) (hk : F.domain.IsWavevector k) (hk0 : k ≠ 0) {w : Point → CVec}
     {G : Point → CMat} (hw : IsWeakWave F.domain k w G) : 0 ≤ (waveEnergy F F.supViscosity w G w G).re := by
   obtain ⟨f, hf, h₁, h₂⟩ := hw.exists_mem
@@ -432,7 +432,7 @@ theorem exists_critical_field (F : ShearFlow) (hF : F.Admissible) (h₁ : F.Hypo
     rw [winOf_eq_pairOf, pairOf_add (hw'.1 L) ((hw.smul (-c)).1 L), pairOf_smul _ (hw.1 L), neg_smul, add_neg_eq_zero] at hwin
     exact hwin
 
-/-- (H1) gives the critical family. -/
+/-- (H) gives the critical family. -/
 theorem exists_criticalFamily (F : ShearFlow) (hF : F.Admissible) (h₁ : F.HypothesisH1) : Nonempty (CriticalFamily F) := by
   classical
   have h : ∀ k : ℝ × ℝ, ∃ q : (Point → CVec) × (Point → CMat), k ∈ F.criticalWavevectors →

@@ -530,7 +530,7 @@ theorem finite_line : {a : ℝ | (a, (m : ℝ)) ∈ (pipeFlow 1).criticalWavevec
     · rw [abs_of_pos (by linarith)]; linarith
 
 omit hm in
-/-- **The hypothesis (H1) for the pipe of length one.** -/
+/-- **The condition (H) for the pipe of length one.** -/
 theorem hypothesisH1_pipe : (pipeFlow 1).HypothesisH1 := by
   refine ⟨criticalWavevectors_nonempty (pipeFlow 1) (pipeFlow_admissible one_pos), ?_, fun k hk => simple_pipe hk⟩
   have h1 := finite_line (m := 1) (by norm_num)

@@ -7,7 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Tactic
 
 /-!
-# Gronwall's lemma for functions that may jump down (Lemma 4 of the paper)
+# Gronwall's lemma for functions that may jump down (Lemma 7 of the paper)
 -/
 
 @[expose] public section
@@ -16,7 +16,7 @@ namespace ShearStability.Abstract
 
 open MeasureTheory Set Filter Topology
 
-/-- A function that satisfies the integrated differential inequality `f' ≤ -κ f + b` from its first time and from almost
+/-- Let `κ > 0`. A locally integrable function that satisfies the integrated differential inequality `f' ≤ -κ f + b` from its first time and from almost
 every later time is at most `b / κ` plus a term that decays like `exp(-κ t)`. It may jump down, so it need not be continuous. -/
 theorem gronwall_jump {f : ℝ → ℝ} {t₀ κ b : ℝ} (hκ : 0 < κ) (hf : ∀ T, IntegrableOn f (Icc t₀ T))
     (h₀ : ∀ t, t₀ ≤ t → f t + κ * ∫ r in t₀..t, f r ≤ f t₀ + b * (t - t₀))

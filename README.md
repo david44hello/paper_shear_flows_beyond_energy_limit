@@ -1,28 +1,28 @@
 # Global stability of three-dimensional shear flows beyond the energy limit
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v2` (2026-12-24)  
+**Version:** `v3` (2026-12-24)  
 **Permanent record:** https://mathpreprints.org/CVKKT.NFXKV  
-**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25581561  
+**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25588197  
 **All versions (Zenodo):** https://doi.org/10.5281/zenodo.25547909
 
 ## Abstract
 
-Below which speed does a flow return to its smooth laminar state after a disturbance of any size? Since Reynolds in 1895 and Orr in 1907 the general proof for three-dimensional disturbances has been the energy method, which works as long as no disturbance can grow in energy even for a moment. Whether laminar flow is globally stable beyond this limit has remained open, as far as we know, for plane Couette, plane Poiseuille and pipe flow. We prove that it is, in periodic channels and pipes of any length and in infinitely long ones: up to a common Reynolds number strictly above the classical energy limit every disturbance of finite energy decays exponentially, at a rate that depends neither on its size nor on the length. We also settle when the energy method is exact: in periodic channels, with or without rotation about the spanwise axis, and in periodic pipes, the energy limit is the true limit of global stability if and only if it is also the limit of linear stability. The reason is physical. A disturbance can hold its energy only through its Reynolds stress; the stress changes the mean flow, and in the changed mean flow the disturbance must decay. The proof constructs Lyapunov functionals. Computations with rigorous error control, which also enter the result for all lengths of plane Poiseuille and pipe flow, give explicit bounds: the proven range of global stability grows by almost 17 percent for plane Couette flow in the periodic cell in which self-sustained turbulence is often studied, and by 5 percent for flow in a short pipe.
+Below what Reynolds number does a flow return to its laminar state after a disturbance of any size? For three-dimensional disturbances the general answer has been the energy method of Reynolds (1895) and Orr (1907), which works up to the energy limit, beyond which some disturbances gain energy, at least for a moment. Whether global stability extends further was open. We prove that it does for plane Couette, plane Poiseuille and pipe flow. For each of them it holds up to one Reynolds number above the smallest energy limit, the same for every length, infinite ones included. The proof gives no value for it, and for the last two flows it needs computer assistance. Physically, a large disturbance weakens the shear that feeds it, and a small one is soon carried into a shape that loses energy. In a given periodic channel or pipe the energy limit is the true one if and only if linear instability starts at it. Rigorous computations raise the guaranteed Reynolds number from 20.73 to 24.25 for plane Couette flow in a small periodic cell, and by 5 percent for a short periodic pipe.
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_shear_flows_beyond_energy_limit/tree/main/lean (the main theorems are checked with lake comparator using nanoda 0.4.32). Theorems 1–6 and Proposition 1 are proved in Lean for Leray–Hopf solutions of the Navier–Stokes equations, with no step of this paper and no result of the literature assumed. The existence of these solutions in periodic channels and pipes is proved as well, and so are the bounds for R* after Proposition 1 and lower bounds for the ratios R_c/R_E in Tables 2 and 3. Some proofs take another route: Theorem 1 without Lemmas 1, 2 and 5, Theorem 4 without the use of (H2), and Theorems 5 and 6 and Proposition 1 with integer certificates, checked by Lean's kernel, in place of ball arithmetic. Not formalized: the existence of solutions in the infinite channel and pipe, formula (24) and the sentence on very narrow boxes after Theorem 3, the energy identity for the field in Section 4, the exact number, the position and the nondegeneracy of the critical wavevectors, the bounds 20.60 < R* < 20.70, R* < 49.70 and R* < 81.55 and the narrower ranges of wavevectors in Appendix C, Table 1, the last column of Table 2, the decimals of R_E, the remarks, and Section 7.
+Lean 4 source: https://github.com/david44hello/paper_shear_flows_beyond_energy_limit/tree/main/lean . All main theorems but Theorem 4 are proved in Lean, with no step of this paper and no result of the literature assumed: Theorems 1–3 and 5–7 and Proposition 1. Theorem 4, which is new in version 3, is not proved in Lean yet. The proved results are stated in 25 theorems and checked with lake comparator using nanoda 0.4.32. These also cover the energy method and the field of Section 2, the existence of Leray–Hopf solutions in periodic channels and pipes, the fact that R* is the smallest energy limit over all periods, the bounds for R* after Proposition 1, and lower bounds for the ratios R_c/R_E in Tables 2 and 3, with the upper bounds for R_E in the caption of Table 3. Some proofs take another route: Theorem 1 with a functional in place of Lemma 3, and Theorems 6 and 7, Proposition 1 for plane Poiseuille and pipe flow and the lower bounds for R* with integer certificates, checked by Lean's kernel, in place of the finite matrices of Appendices C and D. Also not formalized: the property ∂_t u ∈ L^(4/3)(V′) of solutions, that H and V are the closures of smooth fields by which Lean defines them, the explicit size of the ball in Lemma 4, the existence of solutions in the infinite channel and pipe, formula (23) and the sentence on very narrow boxes after Theorem 3, the energy identity in Remark 1, Table 1, the last column of Table 2, the decimals of R_E in Tables 2 and 3 and its wavenumbers in Table 2, the value 91.04 in Section 6, the smoothness and zero average of the critical fields in Lemma 1, Remarks 2–5, and Section 7.
 
-Theorem numbers as in version 2 of the paper.
+Theorem numbers as in version 3 of the paper.
 
 Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_shear_flows_beyond_energy_limit/
 
 ## Contents
 
-- `paper/shear_flows_beyond_energy_limit_v2.pdf`: the paper (v2, 31 pages).
-- `paper/shear_flows_beyond_energy_limit_v2.tex`: its LaTeX source.
-- `paper/figures/fig_couette_decay.pdf, paper/figures/fig_rotating_onset.pdf`: the figures.
+- `paper/shear_flows_beyond_energy_limit_v3.pdf`: the paper (v3, 37 pages).
+- `paper/shear_flows_beyond_energy_limit_v3.tex`: its LaTeX source.
+- `paper/figures/fig_size_against_R.pdf, paper/figures/fig_rotation.pdf, paper/figures/fig_two_curves.pdf, paper/figures/fig_couette_decay.pdf, paper/figures/fig_rotating_onset.pdf`: the figures.
 - `lean/`: the Lean 4 formalization.
 - `SHA256SUMS`: checksums of the files.
 

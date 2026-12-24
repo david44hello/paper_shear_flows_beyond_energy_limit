@@ -6,9 +6,9 @@ public import ShearStability.Periods.DecayStep
 public import ShearStability.Abstract.Gronwall
 
 /-!
-# Theorem 4: one margin for all periods
+# Theorem 5: one margin for all periods
 
-The hypothesis (H2) of the paper is not needed.
+The only condition on the critical wavevectors is (H) of the paper (`HypothesisH1`).
 -/
 
 @[expose] public section
@@ -23,7 +23,7 @@ variable {F : ShearFlow} {D : Domain} {ν : ℝ} {u : ℝ → L2Vec D} {G : ℝ 
 theorem energyForm_pairPath (μ : ℝ) (u : ℝ → L2Vec D) (G : ℝ → L2Mat D) (t : ℝ) : (F.withDomain D).energyForm μ (pairPath D u G t) =
     μ * ‖G t‖ ^ 2 + (F.withDomain D).production (u t) := rfl
 
-/-- Every interval contains a time from which the energy inequality holds. -/
+/-- Every interval of times `t ≥ 0` contains a time from which the energy inequality holds. -/
 theorem exists_goodTime (hu : (F.withDomain D).IsLerayHopf ν u G) {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
     ∃ s ∈ Ioo a b, ∀ t, s ≤ t → ‖u t‖ ^ 2 + 2 * ∫ r in s..t, (F.withDomain D).energyForm ν (pairPath D u G r) ≤ ‖u s‖ ^ 2 := by
   have h1 := ae_restrict_of_ae_restrict_of_subset (s := Ioo a b) (fun _ hx => lt_of_le_of_lt ha hx.1) hu.energy
@@ -83,8 +83,8 @@ theorem norm_le_of_sq {x y r t : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x ^ 2 �
   calc x ^ 2 ≤ _ := h
     _ = _ := by ring
 
-/-- **Theorem 4**, without (H2). There are a margin and a rate for all periods, and also for the infinite channel and pipe. -/
-theorem thm_periods_of_H1 (F : ShearFlow) (hF : F.Admissible) (hwall : F.ShearAtWall) (htilt : F.TiltNonzero) (h₁ : F.HypothesisH1) :
+/-- **Theorem 5**. There are a margin and a rate for all periods, and also for the infinite channel and pipe. -/
+theorem thm_periods_proof (F : ShearFlow) (hF : F.Admissible) (hwall : F.ShearAtWall) (htilt : F.TiltNonzero) (h₁ : F.HypothesisH1) :
     ∃ δ > 0, ∃ rate > 0, ∀ D : Domain, D.PosPeriods → (D.IsPipe ↔ F.domain.IsPipe) →
       (∀ R, 0 < R → R ≤ F.leastEnergyLimit + δ → ∀ u G, (F.withDomain D).IsLerayHopf (1 / R) u G →
         ∀ t, 0 ≤ t → ‖u t‖ ≤ 2 * Real.exp (-rate * t) * ‖u 0‖) ∧

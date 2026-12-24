@@ -10,7 +10,7 @@ public import ShearStability.Periods.NearWave
 public import ShearStability.Periods.UnitForms
 
 /-!
-# The local test fields of Theorem 4
+# The local test fields of Theorem 5
 -/
 
 @[expose] public section

@@ -7,7 +7,7 @@ public import ShearStability.Periods.Place
 # Fields with one wavevector, and the critical fields
 
 `IsWaveField C k φ` (in the definitions) are the smooth fields. A weak wave is a local `H¹` limit of them. The functionals `unitPair`, `unitLin`,
-`unitConv` and `waveEnergy` are integrals over the piece of length one, that is, over the cross-section.
+`unitConv` and `waveEnergy` are integrals over the piece of length one. If the wavevectors cancel, this is the integral over the cross-section.
 -/
 
 @[expose] public section
@@ -26,19 +26,19 @@ def IsWeakWave (C : Domain) (k : ℝ × ℝ) (w : Point → CVec) (G : Point →
     ∃ ψ : ℕ → Point → CVec, (∀ n, IsWaveField C k (ψ n)) ∧
       ∀ L, Tendsto (fun n => winOf C L (ψ n) (gradientC (ψ n))) atTop (𝓝 (winOf C L w G))
 
-/-- `∫ w · χ` over the cross-section. -/
+/-- `∫ w · χ` over the piece of length one. -/
 noncomputable def unitPair (C : Domain) (w χ : Point → CVec) : ℂ := ∫ p in C.unitCell, ∑ i, w p i * χ p i
 
-/-- The linearized operator applied to `w` and tested with `χ`, over the cross-section. -/
+/-- The linearized operator applied to `w` and tested with `χ`, over the piece of length one. -/
 noncomputable def unitLin (F : ShearFlow) (ν : ℝ) (w : Point → CVec) (G : Point → CMat) (χ : Point → CVec) : ℂ :=
   ∫ p in F.domain.unitCell, (-ν * ∑ ji, G p ji * gradientC χ p ji - F.base p * ∑ i, G p (0, i) * χ p i
     - (∑ j, w p j * (partialD j F.base p : ℂ)) * χ p 0 + F.rotation * (w p 1 * χ p 0 - w p 0 * χ p 1))
 
-/-- The nonlinear term over the cross-section. -/
+/-- The nonlinear term, tested with `χ`, over the piece of length one. -/
 noncomputable def unitConv (C : Domain) (χ w w' : Point → CVec) : ℂ :=
   ∫ p in C.unitCell, ∑ l, ∑ i, w p i * conj (w' p l) * gradientC χ p (l, i)
 
-/-- The energy form at viscosity `ν`, polarized, over the cross-section: `ν ⟨∇w, ∇w'⟩ + ⟨U' w, w'⟩`. -/
+/-- The energy form at viscosity `ν`, polarized, over the piece of length one: `ν ⟨∇w, ∇w'⟩ + ⟨U' w, w'⟩`. -/
 noncomputable def waveEnergy (F : ShearFlow) (ν : ℝ) (w : Point → CVec) (G : Point → CMat) (w' : Point → CVec)
     (G' : Point → CMat) : ℂ :=
   ∫ p in F.domain.unitCell, (ν * ∑ ji, G p ji * conj (G' p ji)
@@ -66,7 +66,7 @@ def Domain.allPlaces : Domain → Set (ℝ × ℝ)
 noncomputable def average (C : Domain) (k : ℝ × ℝ) (φ : Point → CVec) (p : Point) : CVec :=
   (C.turnVol)⁻¹ • ∫ h in C.allPlaces, conj (phaseOf k h) • C.seen h φ p
 
-/-- The critical fields, one for each critical wavevector: (H1) in the form in which it is used. -/
+/-- The critical fields, one for each critical wavevector: (H) in the form in which it is used. -/
 structure CriticalFamily (F : ShearFlow) : Type where
   KK : Finset (ℝ × ℝ)
   mem_iff : ∀ k, k ∈ KK ↔ k ∈ F.criticalWavevectors

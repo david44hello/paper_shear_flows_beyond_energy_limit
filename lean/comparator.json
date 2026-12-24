@@ -15,6 +15,7 @@
     "ShearStability.least_energy_limit",
     "ShearStability.thm_periods",
     "ShearStability.prop_H1_couette",
+    "ShearStability.prop_H1_couette_numbers",
     "ShearStability.thm_periods_couette",
     "ShearStability.prop_H1_poiseuille",
     "ShearStability.prop_H1_poiseuille_numbers",

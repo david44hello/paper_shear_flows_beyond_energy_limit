@@ -4,7 +4,7 @@ module
 public import ShearStability.Abstract.Decay
 
 /-!
-# Every solution enters a small ball just above the energy limit (Step 1)
+# Every solution enters a small ball just above the energy limit (Lemma 4 of the paper)
 -/
 
 @[expose] public section
@@ -82,8 +82,8 @@ theorem shifted_energy_bound {g : V} (hg1 : ∀ u, E.prod g u = 0)
   have h9 : 0 ≤ α * E.nuE / 4 * E.dir v v := by positivity
   nlinarith
 
-/-- Just below the critical viscosity every solution, however large at the beginning, is smaller than `r` after some
-time. -/
+/-- For every `r > 0` there is a range just below the critical viscosity, which depends on `r`, where every solution, however large at the beginning, has norm
+at most `r` from some time on. -/
 theorem eventually_small {r : ℝ} (hr : 0 < r) : ∃ δ > 0, ∀ ν, E.nuE - δ ≤ ν → ν ≤ E.nuE →
     ∀ u w, E.IsSolution ν u w → ∃ T, ∀ t, T ≤ t → ‖u t‖ ≤ r := by
   have hN := E.nuE_pos

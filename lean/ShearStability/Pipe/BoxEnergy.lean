@@ -21,7 +21,7 @@ namespace BoxTrial
 
 open Trial (cx contDiff_cx deriv_cx)
 
-/-- Polynomials of degree 5 and their derivatives. -/
+/-- Polynomials of degree at most 5 and their derivatives. -/
 noncomputable def q6 (c₀ c₁ c₂ c₃ c₄ c₅ s : ℝ) : ℝ := c₀ + c₁ * s + c₂ * s ^ 2 + c₃ * s ^ 3 + c₄ * s ^ 4 + c₅ * s ^ 5
 noncomputable def qd6 (c₁ c₂ c₃ c₄ c₅ s : ℝ) : ℝ := c₁ + 2 * c₂ * s + 3 * c₃ * s ^ 2 + 4 * c₄ * s ^ 3 + 5 * c₅ * s ^ 4
 
@@ -306,7 +306,7 @@ end Fifteen
 end BoxTrial
 
 open BoxTrial in
-/-- **Upper bounds for the energy limits of the five pipes of Theorem 6.** -/
+/-- **Upper bounds for the energy limits of the five pipes of Theorem 7.** -/
 theorem pipe_energyLimit_lt (i : Fin 5) : 0 < (pipeFlow (2 * Real.pi / (pipeTable i).1)).energyLimit ∧
     (pipeFlow (2 * Real.pi / (pipeTable i).1)).energyLimit < ![82.88, 81.545, 81.634, 81.545, 81.591] i := by
   have key : ∀ {L R : ℝ}, 0 < R → 1 / R < (pipeFlow L).criticalViscosity → 0 < (pipeFlow L).energyLimit ∧ (pipeFlow L).energyLimit < R := fun {L R} hR h => by
@@ -322,7 +322,7 @@ theorem pipe_energyLimit_lt (i : Fin 5) : 0 < (pipeFlow (2 * Real.pi / (pipeTabl
   · refine key (by norm_num) (lt_of_eq_of_lt (by norm_num) (criticalViscosity_gt_of_profile (by positivity) (n := 2) (by push_cast; field_simp) One.isProfile One.wall.1 One.wall.2.1 One.wall.2.2 One.integral_neg))
   · refine key (by norm_num) (lt_of_eq_of_lt (by norm_num) (criticalViscosity_gt_of_profile (by positivity) (n := 3) (by push_cast; field_simp; norm_num) Fifteen.isProfile Fifteen.wall.1 Fifteen.wall.2.1 Fifteen.wall.2.2 Fifteen.integral_neg))
 
-/-- The bounds of Theorem 6 exceed these energy limits. -/
+/-- The bounds of Theorem 7 exceed these energy limits. -/
 theorem pipe_beyond_energy_limit_proof (i : Fin 5) : 0 < (pipeFlow (2 * Real.pi / (pipeTable i).1)).energyLimit ∧
     (pipeFlow (2 * Real.pi / (pipeTable i).1)).energyLimit < ![82.88, 81.545, 81.634, 81.545, 81.591] i ∧
       ![1.053, 1.014, 1.008, 1.008, 1.005] i * (pipeFlow (2 * Real.pi / (pipeTable i).1)).energyLimit < (pipeTable i).2 := by

@@ -4,7 +4,7 @@ module
 public import ShearStability.Abstract.Decay
 
 /-!
-# The two steps of Theorem 5 for an energy system
+# The two steps of Theorem 6 for an energy system
 
 (A) A shift `g` of the mean flow traps every solution in a ball around `-g`. (B) While the value of a sum of squares of test fields stays below a
 threshold, a modified energy decreases.
@@ -128,7 +128,7 @@ private theorem shifted_integral_le
   have hsF := shiftedEnergy_eq (E.emb g) (u s)
   nlinarith only [hEnergy, hIntegral, htF, hsF]
 
-/-- Step (A). If the shifted energy form is bounded from below by `(ℓ/2) ‖v + g‖² - C`, then in the end `‖u + g‖² ≤ 2 C / ℓ`, up to any
+/-- Step (A). Let `ℓ > 0` and let `g` be a test field. If the shifted energy form is bounded from below by `(ℓ/2) ‖v + g‖² - C`, then in the end `‖u + g‖² ≤ 2 C / ℓ`, up to any
 `ε > 0`. -/
 theorem trap_of_shift {ν ℓ C : ℝ} (hℓ : 0 < ℓ) {g : V} (hg : g ∈ E.test)
     (h : ∀ v, ℓ / 2 * ‖E.emb v + E.emb g‖ ^ 2 - C ≤ E.energy ν v - E.lin ν v g - E.conv g (E.emb v))
@@ -407,8 +407,8 @@ private theorem continuous_barrier
   have hlt := hstep τ hτmem.1.1 hbelow
   exact (ne_of_lt hlt) hτmem.2
 
-/-- Step (B) with a second form for the ball. If the modified energy `‖h‖² + Q` decreases as long as `B ≤ q₀`, and every solution satisfies `B ≤ q₀` from some time on,
-then zero is globally stable. -/
+/-- Step (B) with a second form for the ball. Let `Q ≥ 0` and `q₀, c > 0`. If the modified energy `‖h‖² + Q` decreases at least at the rate `c ‖h‖²` as long as
+`B ≤ q₀`, and every solution satisfies `B ≤ q₀` from some time on, then zero is globally stable. -/
 theorem stable_of_trap_two {ν c q₀ : ℝ} (hc : 0 < c) (hq₀ : 0 < q₀) (Q B : E.TestForm) (hQ : ∀ h, 0 ≤ Q.val h)
     (hdec : ∀ v, B.val (E.emb v) ≤ q₀ → -2 * E.energy ν v + Q.rate ν v + Q.cubic (E.emb v) ≤ -c * ‖E.emb v‖ ^ 2)
     (htrap : ∀ u w, E.IsSolution ν u w → ∃ T, ∀ t, T ≤ t → B.val (u t) ≤ q₀) : E.Stable ν := by

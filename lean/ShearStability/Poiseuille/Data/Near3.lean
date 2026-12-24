@@ -4,7 +4,7 @@ module
 public import ShearStability.Poiseuille.Cert
 
 /-!
-# Plane Poiseuille flow: kernel checks for `a = 0` at `r = 99 / 2`
+# Plane Poiseuille flow: kernel checks for `a = 0` at `r = 50791 / 1024`
 -/
 
 @[expose] public section
@@ -14,80 +14,88 @@ namespace ShearStability.Cert.PoiData
 open Row MeasureTheory
 open scoped Interval
 
-noncomputable def near12 : Form :=
-  .cons 0 0 (cons 0 0 (cons 184746907782 0 (cons 0 0 (cons 0 2973653401 (cons 0 0 (cons 0 718524614853 (cons 0 0 (cons 2031620336290 0 (cons 0 0 (cons 0 1300287233098 nil)))))))))) <|
-  .cons 0 1 (cons 16792943974 0 (cons 0 0 (cons 243090916799 0 (cons 0 0 (cons 0 736211740506 (cons 0 0 (cons 1224812646555 0 (cons 0 0 (cons 0 647557385575 nil))))))))) <|
-  .cons 0 2 (cons 0 64378380658 (cons 0 0 (cons 309773270459 0 (cons 0 0 (cons 0 162530227062 (cons 0 0 (cons 0 449503435202 (cons 0 0 (cons 373950248555 0 nil))))))))) <|
-  .cons 1 1 (cons 0 0 (cons 32338361078 0 (cons 0 0 (cons 0 70285399892 (cons 0 0 (cons 119894234809 0 (cons 0 0 (cons 0 57640931793 (cons 0 0 (cons 0 3175028892 nil)))))))))) <|
-  .cons 1 2 (cons 0 0 (cons 1353523906 0 (cons 0 0 (cons 31021852236 0 (cons 0 0 (cons 0 88749493709 (cons 0 0 (cons 44250488944 0 (cons 0 0 (cons 11824203345 0 nil)))))))))) <|
-  .cons 2 2 (cons 0 0 (cons 3766359855 0 (cons 0 0 (cons 0 10783510611 (cons 0 0 (cons 26848413024 0 (cons 0 0 (cons 0 8379027928 (cons 0 0 (cons 0 5027857824 nil)))))))))) <|
+noncomputable def near9_a : Form :=
+  .cons 0 0 (cons 0 0 (cons 2905546810865 0 (cons 0 0 (cons 0 8182120091351 (cons 0 0 (cons 20376453788418 0 (cons 0 0 (cons 0 8313919505069 (cons 0 0 (cons 0 3752374493625 nil)))))))))) <|
+  .cons 0 1 (cons 250829548605 0 (cons 0 0 (cons 0 1267109840 (cons 0 0 (cons 4587303654976 0 (cons 0 0 (cons 0 816855954524 (cons 0 0 (cons 0 2569029451222 nil))))))))) <|
+  .cons 0 2 (cons 0 1057616429464 (cons 0 0 (cons 6304777141049 0 (cons 0 0 (cons 0 7924823933611 (cons 0 0 (cons 2724479914408 0 (cons 0 0 (cons 0 179903266628 nil))))))))) <|
+  .cons 1 1 (cons 0 0 (cons 288497979034 0 (cons 0 0 (cons 329394890644 0 (cons 0 0 (cons 0 32697874749 (cons 0 0 (cons 0 252257249847 (cons 0 0 (cons 0 26354062362 nil)))))))))) <|
+  .cons 1 2 (cons 0 0 (cons 429729391270 0 (cons 0 0 (cons 0 592407904499 (cons 0 0 (cons 110498431398 0 (cons 0 0 (cons 7368837350 0 (cons 0 0 (cons 0 4405604962 nil)))))))))) <|
+  .cons 2 2 (cons 0 0 (cons 31544578553 0 (cons 0 0 (cons 118129835351 0 (cons 0 0 (cons 0 35444352275 (cons 0 0 (cons 10448553350 0 (cons 0 0 (cons 0 3400785494 nil)))))))))) <|
   .nil
 
 set_option maxHeartbeats 0 in
-theorem near12_1 : checkLine 4294967296 73109637072 0 17720672256 0 431845539840 256 18 [4, 4, 4, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 6, 6, 9, 9, 9, 6, 6, 6, 6, 6, 6, 6, 4, 4, 4, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2] near12 = true := by decide +kernel
+theorem near9_1 : checkLine 68719476736 1393688576000 0 310042951680 0 7243118411776 256 18 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] near9_a = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-theorem near12_2 : checkLine 4294967296 75385423440 0 17994350592 0 435167428608 128 18 [6, 6, 4, 4, 4, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] near12 = true := by decide +kernel
-
-theorem near12_pos {κ : ℝ} (h₁ : (65/32 : ℝ) ≤ κ) (h₂ : κ ≤ (131/64 : ℝ)) {v e : ℝ → ℝ} (hv : IsReal2 v) (he : IsReal1 e) : 0 ≤ ∫ y in (-1 : ℝ)..1, lineDensAt (99 / 2) κ v e y :=
-  line_near (A := 260) (H := 1) (d := 128) (L := 16) near12_1 near12_2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by push_cast; linarith) (by push_cast; linarith) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) hv he
-
-noncomputable def near13 : Form :=
-  .cons 0 0 (cons 0 0 (cons 184238208367 0 (cons 0 0 (cons 5284501479 0 (cons 0 0 (cons 0 1088990047362 (cons 0 0 (cons 3042801334530 0 (cons 0 0 (cons 0 1963932303607 nil)))))))))) <|
-  .cons 0 1 (cons 16588647975 0 (cons 0 0 (cons 254706832065 0 (cons 0 0 (cons 0 915364822760 (cons 0 0 (cons 1674636023803 0 (cons 0 0 (cons 0 936688934202 nil))))))))) <|
-  .cons 0 2 (cons 0 64667156782 (cons 0 0 (cons 312904681287 0 (cons 0 0 (cons 0 111541358908 (cons 0 0 (cons 0 599344270533 (cons 0 0 (cons 471008827369 0 nil))))))))) <|
-  .cons 1 1 (cons 0 0 (cons 33469782860 0 (cons 0 0 (cons 0 88667173156 (cons 0 0 (cons 166361381027 0 (cons 0 0 (cons 0 87439227304 (cons 0 0 (cons 0 3391391565 nil)))))))))) <|
-  .cons 1 2 (cons 0 0 (cons 649666012 0 (cons 0 0 (cons 43703041818 0 (cons 0 0 (cons 0 119531566273 (cons 0 0 (cons 61955861948 0 (cons 0 0 (cons 13248194082 0 nil)))))))))) <|
-  .cons 2 2 (cons 0 0 (cons 3534094228 0 (cons 0 0 (cons 0 12990255080 (cons 0 0 (cons 33152383144 0 (cons 0 0 (cons 0 12439937958 (cons 0 0 (cons 0 4772407129 nil)))))))))) <|
+noncomputable def near9_b : Form :=
+  .cons 0 0 (cons 0 0 (cons 2802424861562 0 (cons 0 0 (cons 0 7939376791518 (cons 0 0 (cons 19686961701026 0 (cons 0 0 (cons 0 7272274149533 (cons 0 0 (cons 0 4330334312317 nil)))))))))) <|
+  .cons 0 1 (cons 220432088347 0 (cons 0 0 (cons 481501324 0 (cons 0 0 (cons 4531082257510 0 (cons 0 0 (cons 0 561810130718 (cons 0 0 (cons 0 2776543796074 nil))))))))) <|
+  .cons 0 2 (cons 0 1093992922763 (cons 0 0 (cons 6517484219611 0 (cons 0 0 (cons 0 8263942955519 (cons 0 0 (cons 2985279274606 0 (cons 0 0 (cons 0 271151213645 nil))))))))) <|
+  .cons 1 1 (cons 0 0 (cons 274961105131 0 (cons 0 0 (cons 344448601220 0 (cons 0 0 (cons 0 23530230141 (cons 0 0 (cons 0 268404279751 (cons 0 0 (cons 0 26919079731 nil)))))))))) <|
+  .cons 1 2 (cons 0 0 (cons 436765815958 0 (cons 0 0 (cons 0 615183172097 (cons 0 0 (cons 139620934085 0 (cons 0 0 (cons 0 6176942485 (cons 0 0 (cons 0 6217477650 nil)))))))))) <|
+  .cons 2 2 (cons 0 0 (cons 24163210233 0 (cons 0 0 (cons 127447023204 0 (cons 0 0 (cons 0 44932618086 (cons 0 0 (cons 15141081076 0 (cons 0 0 (cons 0 5285590143 nil)))))))))) <|
   .nil
 
 set_option maxHeartbeats 0 in
-theorem near13_1 : checkLine 4294967296 75385356368 0 17994350592 0 435167428608 256 18 [4, 4, 4, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1] near13 = true := by decide +kernel
+theorem near9_2 : checkLine 68719476736 1753350144000 0 347623915520 0 7669184200704 128 18 [6, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1] near9_b = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-theorem near13_2 : checkLine 4294967296 77713861584 0 18270126080 0 438489317376 256 18 [13, 10, 11, 9, 9, 6, 6, 6, 4, 4, 4, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1] near13 = true := by decide +kernel
+theorem near9_pos {κ : ℝ} (h₁ : (17/8 : ℝ) ≤ κ) (h₂ : κ ≤ (9/4 : ℝ)) {v e : ℝ → ℝ} (hv : IsReal2 v) (he : IsReal1 e) : 0 ≤ ∫ y in (-1 : ℝ)..1, lineDensAt (50791 / 1024) κ v e y :=
+  line_near (A := 34) (H := 1) (d := 16) (L := 1048576) (rn := 50791) (rd := 1024) near9_1 near9_2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by push_cast; linarith) (by push_cast; linarith)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by norm_num) hv he
 
-theorem near13_pos {κ : ℝ} (h₁ : (131/64 : ℝ) ≤ κ) (h₂ : κ ≤ (33/16 : ℝ)) {v e : ℝ → ℝ} (hv : IsReal2 v) (he : IsReal1 e) : 0 ≤ ∫ y in (-1 : ℝ)..1, lineDensAt (99 / 2) κ v e y :=
-  line_near (A := 262) (H := 1) (d := 128) (L := 16) near13_1 near13_2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by push_cast; linarith) (by push_cast; linarith) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) hv he
-
-noncomputable def near14 : Form :=
-  .cons 0 0 (cons 0 0 (cons 183724311039 0 (cons 0 0 (cons 20101712931 0 (cons 0 0 (cons 0 1323137296695 (cons 0 0 (cons 3632501642043 0 (cons 0 0 (cons 0 2342790279388 nil)))))))))) <|
-  .cons 0 1 (cons 16382906374 0 (cons 0 0 (cons 263742020800 0 (cons 0 0 (cons 0 1021050490357 (cons 0 0 (cons 1930540631960 0 (cons 0 0 (cons 0 1099992825330 nil))))))))) <|
-  .cons 0 2 (cons 0 64958186868 (cons 0 0 (cons 313277953393 0 (cons 0 0 (cons 0 78961595481 (cons 0 0 (cons 0 685056557672 (cons 0 0 (cons 524529480836 0 nil))))))))) <|
-  .cons 1 1 (cons 0 0 (cons 34140487046 0 (cons 0 0 (cons 0 98946125335 (cons 0 0 (cons 192420158275 0 (cons 0 0 (cons 0 104374742262 (cons 0 0 (cons 0 3397606338 nil)))))))))) <|
-  .cons 1 2 (cons 0 0 (cons 543932 0 (cons 0 0 (cons 51090186659 0 (cons 0 0 (cons 0 136219789755 (cons 0 0 (cons 71025666243 0 (cons 0 0 (cons 14290629747 0 nil)))))))))) <|
-  .cons 2 2 (cons 0 0 (cons 3507044537 0 (cons 0 0 (cons 0 14516895742 (cons 0 0 (cons 36893193159 0 (cons 0 0 (cons 0 14944751408 (cons 0 0 (cons 0 4412894393 nil)))))))))) <|
+noncomputable def near10_a : Form :=
+  .cons 0 0 (cons 0 0 (cons 2802742664208 0 (cons 0 0 (cons 0 7939366517967 (cons 0 0 (cons 19684686857519 0 (cons 0 0 (cons 0 7270114387104 (cons 0 0 (cons 0 4329852065285 nil)))))))))) <|
+  .cons 0 1 (cons 220482411863 0 (cons 0 0 (cons 388469722 0 (cons 0 0 (cons 4530710253081 0 (cons 0 0 (cons 0 561577401843 (cons 0 0 (cons 0 2776068320795 nil))))))))) <|
+  .cons 0 2 (cons 0 1093970307824 (cons 0 0 (cons 6517391611770 0 (cons 0 0 (cons 0 8263570996628 (cons 0 0 (cons 2985125971951 0 (cons 0 0 (cons 0 271376380835 nil))))))))) <|
+  .cons 1 1 (cons 0 0 (cons 274966084164 0 (cons 0 0 (cons 344411485443 0 (cons 0 0 (cons 0 23515685666 (cons 0 0 (cons 0 268354399996 (cons 0 0 (cons 0 26913272180 nil)))))))))) <|
+  .cons 1 2 (cons 0 0 (cons 436776522698 0 (cons 0 0 (cons 0 615141789583 (cons 0 0 (cons 139582520794 0 (cons 0 0 (cons 0 6207222705 (cons 0 0 (cons 0 6224435941 nil)))))))))) <|
+  .cons 2 2 (cons 0 0 (cons 24174820517 0 (cons 0 0 (cons 127441551355 0 (cons 0 0 (cons 0 44934543979 (cons 0 0 (cons 15136369409 0 (cons 0 0 (cons 0 5282064699 nil)))))))))) <|
   .nil
 
 set_option maxHeartbeats 0 in
-theorem near14_1 : checkLine 4294967296 77713794000 0 18270126080 0 438489317376 256 18 [4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1] near14 = true := by decide +kernel
+theorem near10_1 : checkLine 68719476736 1752746164224 0 347623915520 0 7669184200704 128 18 [6, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 2, 3, 3, 2, 2, 2, 1, 1] near10_a = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-theorem near14_2 : checkLine 4294967296 80095826000 0 18547998720 0 441811206144 256 18 [13, 10, 11, 9, 9, 6, 6, 6, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1] near14 = true := by decide +kernel
-
-theorem near14_pos {κ : ℝ} (h₁ : (33/16 : ℝ) ≤ κ) (h₂ : κ ≤ (133/64 : ℝ)) {v e : ℝ → ℝ} (hv : IsReal2 v) (he : IsReal1 e) : 0 ≤ ∫ y in (-1 : ℝ)..1, lineDensAt (99 / 2) κ v e y :=
-  line_near (A := 264) (H := 1) (d := 128) (L := 16) near14_1 near14_2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by push_cast; linarith) (by push_cast; linarith) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) hv he
-
-noncomputable def near15 : Form :=
-  .cons 0 0 (cons 0 0 (cons 183174530343 0 (cons 0 0 (cons 44147147193 0 (cons 0 0 (cons 0 1568271974200 (cons 0 0 (cons 4199042977927 0 (cons 0 0 (cons 0 2696028089856 nil)))))))))) <|
-  .cons 0 1 (cons 16173467632 0 (cons 0 0 (cons 274169662324 0 (cons 0 0 (cons 0 1123987628322 (cons 0 0 (cons 2169547323344 0 (cons 0 0 (cons 0 1250247707015 nil))))))))) <|
-  .cons 0 2 (cons 0 65247915841 (cons 0 0 (cons 311517701561 0 (cons 0 0 (cons 0 44444017041 (cons 0 0 (cons 0 765108855708 (cons 0 0 (cons 572489456147 0 nil))))))))) <|
-  .cons 1 1 (cons 0 0 (cons 34843121762 0 (cons 0 0 (cons 0 108665460395 (cons 0 0 (cons 216597740019 0 (cons 0 0 (cons 0 120050184438 (cons 0 0 (cons 0 3345459336 nil)))))))))) <|
-  .cons 1 2 (cons 0 0 (cons 0 818724616 (cons 0 0 (cons 58254596538 0 (cons 0 0 (cons 0 151453117731 (cons 0 0 (cons 79235050440 0 (cons 0 0 (cons 15105671150 0 nil)))))))))) <|
-  .cons 2 2 (cons 0 0 (cons 3600752739 0 (cons 0 0 (cons 0 16087753860 (cons 0 0 (cons 40216035996 0 (cons 0 0 (cons 0 17044941991 (cons 0 0 (cons 0 4118786659 nil)))))))))) <|
+noncomputable def near10_b : Form :=
+  .cons 0 0 (cons 0 0 (cons 2652865081333 0 (cons 0 0 (cons 0 7167505584758 (cons 0 0 (cons 17876055638476 0 (cons 0 0 (cons 0 5545973777021 (cons 0 0 (cons 0 4974564596554 nil)))))))))) <|
+  .cons 0 1 (cons 185787569994 0 (cons 0 0 (cons 149469290520 0 (cons 0 0 (cons 4052099768562 0 (cons 0 0 (cons 3754338157 0 (cons 0 0 (cons 0 3019930222124 nil))))))))) <|
+  .cons 0 2 (cons 0 1128404083678 (cons 0 0 (cons 6654942571577 0 (cons 0 0 (cons 0 8483665549806 (cons 0 0 (cons 3102632586123 0 (cons 0 0 (cons 0 258665798186 nil))))))))) <|
+  .cons 1 1 (cons 0 0 (cons 266856636555 0 (cons 0 0 (cons 327871539256 0 (cons 0 0 (cons 12737941579 0 (cons 0 0 (cons 0 285207841112 (cons 0 0 (cons 0 28198042006 nil)))))))))) <|
+  .cons 1 2 (cons 0 0 (cons 428839553620 0 (cons 0 0 (cons 0 616395500644 (cons 0 0 (cons 148929808311 0 (cons 0 0 (cons 0 5317383628 (cons 0 0 (cons 0 5492758356 nil)))))))))) <|
+  .cons 2 2 (cons 0 0 (cons 18265382001 0 (cons 0 0 (cons 131290836608 0 (cons 0 0 (cons 0 47037121348 (cons 0 0 (cons 17204255824 0 (cons 0 0 (cons 0 6656384706 nil)))))))))) <|
   .nil
 
 set_option maxHeartbeats 0 in
-theorem near15_1 : checkLine 4294967296 80095757904 0 18547998720 0 441811206144 256 18 [4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] near15 = true := by decide +kernel
+theorem near10_2 : checkLine 68719476736 2177654325248 0 387352363008 0 8095249989632 64 18 [4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1] near10_b = true := by decide +kernel
+
+theorem near10_pos {κ : ℝ} (h₁ : (9/4 : ℝ) ≤ κ) (h₂ : κ ≤ (19/8 : ℝ)) {v e : ℝ → ℝ} (hv : IsReal2 v) (he : IsReal1 e) : 0 ≤ ∫ y in (-1 : ℝ)..1, lineDensAt (50791 / 1024) κ v e y :=
+  line_near (A := 36) (H := 1) (d := 16) (L := 1048576) (rn := 50791) (rd := 1024) near10_1 near10_2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by push_cast; linarith) (by push_cast; linarith)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by norm_num) hv he
+
+noncomputable def near11_a : Form :=
+  .cons 0 0 (cons 0 0 (cons 2653190280788 0 (cons 0 0 (cons 0 7167881793281 (cons 0 0 (cons 17874562728210 0 (cons 0 0 (cons 0 5544166749277 (cons 0 0 (cons 0 4974284758615 nil)))))))))) <|
+  .cons 0 1 (cons 185838290743 0 (cons 0 0 (cons 149256725404 0 (cons 0 0 (cons 4052063646411 0 (cons 0 0 (cons 3794278552 0 (cons 0 0 (cons 0 3019532240184 nil))))))))) <|
+  .cons 0 2 (cons 0 1128381703122 (cons 0 0 (cons 6654915999070 0 (cons 0 0 (cons 0 8483400656856 (cons 0 0 (cons 3102628008346 0 (cons 0 0 (cons 0 258954001637 nil))))))))) <|
+  .cons 1 1 (cons 0 0 (cons 266855096028 0 (cons 0 0 (cons 327861573420 0 (cons 0 0 (cons 12738931708 0 (cons 0 0 (cons 0 285171007072 (cons 0 0 (cons 0 28191313899 nil)))))))))) <|
+  .cons 1 2 (cons 0 0 (cons 428861102376 0 (cons 0 0 (cons 0 616372644894 (cons 0 0 (cons 148908544379 0 (cons 0 0 (cons 0 5345542797 (cons 0 0 (cons 0 5504451218 nil)))))))))) <|
+  .cons 2 2 (cons 0 0 (cons 18273517773 0 (cons 0 0 (cons 131289811333 0 (cons 0 0 (cons 0 47046968806 (cons 0 0 (cons 17199058528 0 (cons 0 0 (cons 0 6649785543 nil)))))))))) <|
+  .nil
 
 set_option maxHeartbeats 0 in
-theorem near15_2 : checkLine 4294967296 82532130768 0 18827968512 0 445133094912 256 18 [13, 10, 11, 9, 9, 6, 6, 6, 6, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] near15 = true := by decide +kernel
+theorem near11_1 : checkLine 68719476736 2177016791040 0 387352363008 0 8095249989632 64 18 [4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1] near11_a = true := by decide +kernel
 
-theorem near15_pos {κ : ℝ} (h₁ : (133/64 : ℝ) ≤ κ) (h₂ : κ ≤ (67/32 : ℝ)) {v e : ℝ → ℝ} (hv : IsReal2 v) (he : IsReal1 e) : 0 ≤ ∫ y in (-1 : ℝ)..1, lineDensAt (99 / 2) κ v e y :=
-  line_near (A := 266) (H := 1) (d := 128) (L := 16) near15_1 near15_2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by push_cast; linarith) (by push_cast; linarith) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) hv he
+noncomputable def near11_b : Form :=
+  .cons 0 0 (cons 0 0 (cons 2452221191150 0 (cons 0 0 (cons 0 5753126815879 (cons 0 0 (cons 14817289234417 0 (cons 0 0 (cons 0 3170492653329 (cons 0 0 (cons 0 5573484791558 nil)))))))))) <|
+  .cons 0 1 (cons 147008968124 0 (cons 0 0 (cons 458876122425 0 (cons 0 0 (cons 3141478449882 0 (cons 0 0 (cons 844113723122 0 (cons 0 0 (cons 0 3249751995194 nil))))))))) <|
+  .cons 0 2 (cons 0 1160661732592 (cons 0 0 (cons 6694714960831 0 (cons 0 0 (cons 0 8570448615382 (cons 0 0 (cons 3075294714474 0 (cons 0 0 (cons 0 155007122374 nil))))))))) <|
+  .cons 1 1 (cons 0 0 (cons 264437485258 0 (cons 0 0 (cons 280624262693 0 (cons 0 0 (cons 70954801690 0 (cons 0 0 (cons 0 297155455491 (cons 0 0 (cons 0 30228079065 nil)))))))))) <|
+  .cons 1 2 (cons 0 0 (cons 405103141180 0 (cons 0 0 (cons 0 595795609848 (cons 0 0 (cons 140465285206 0 (cons 0 0 (cons 4597462061 0 (cons 0 0 (cons 0 1431056096 nil)))))))))) <|
+  .cons 2 2 (cons 0 0 (cons 15381408114 0 (cons 0 0 (cons 130153076970 0 (cons 0 0 (cons 0 41156056917 (cons 0 0 (cons 17554704989 0 (cons 0 0 (cons 0 8493285186 nil)))))))))) <|
+  .nil
+
+set_option maxHeartbeats 0 in
+theorem near11_2 : checkLine 68719476736 2674620628992 0 429228294144 0 8521315778560 64 18 [6, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2, 2, 1] near11_b = true := by decide +kernel
+
+theorem near11_pos {κ : ℝ} (h₁ : (19/8 : ℝ) ≤ κ) (h₂ : κ ≤ (5/2 : ℝ)) {v e : ℝ → ℝ} (hv : IsReal2 v) (he : IsReal1 e) : 0 ≤ ∫ y in (-1 : ℝ)..1, lineDensAt (50791 / 1024) κ v e y :=
+  line_near (A := 38) (H := 1) (d := 16) (L := 1048576) (rn := 50791) (rd := 1024) near11_1 near11_2 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by push_cast; linarith) (by push_cast; linarith)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by norm_num) hv he
 
 end ShearStability.Cert.PoiData

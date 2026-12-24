@@ -27,6 +27,8 @@ import ShearStability
 #print axioms ShearStability.thm_periods
 #check @ShearStability.prop_H1_couette
 #print axioms ShearStability.prop_H1_couette
+#check @ShearStability.prop_H1_couette_numbers
+#print axioms ShearStability.prop_H1_couette_numbers
 #check @ShearStability.thm_periods_couette
 #print axioms ShearStability.thm_periods_couette
 #check @ShearStability.prop_H1_poiseuille

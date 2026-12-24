@@ -223,9 +223,9 @@ def order₃ : ℕ → ℕ
   | 0 => 2
   | _ => 1
 
-/-- **The inequality for `a = 0`.** -/
-theorem line_nonneg_at {r : ℝ} {qp₁ qn₁ bp₁ bn₁ k₁ G₁ e₁ qp₂ qn₂ bp₂ bn₂ k₂ G₂ e₂ : ℕ} {hs₁ hs₂ : List ℕ} (h₁ : checkLine M qp₁ qn₁ bp₁ bn₁ k₁ G₁ e₁ hs₁ C = true)
-    (h₂ : checkLine M qp₂ qn₂ bp₂ bn₂ k₂ G₂ e₂ hs₂ C = true) (hM : 0 < M) (hs : 0 ≤ s) (ht : 0 ≤ t) (hst : s + t = 1) (hq : s * ((qp₁ : ℝ) - qn₁) + t * ((qp₂ : ℝ) - qn₂) ≤ M * κ ^ 4)
+/-- **The inequality for `a = 0`.** Each end of an interval of `κ` may have its own certificate. -/
+theorem line_nonneg_at {r : ℝ} {C₁ C₂ : Form} {qp₁ qn₁ bp₁ bn₁ k₁ G₁ e₁ qp₂ qn₂ bp₂ bn₂ k₂ G₂ e₂ : ℕ} {hs₁ hs₂ : List ℕ} (h₁ : checkLine M qp₁ qn₁ bp₁ bn₁ k₁ G₁ e₁ hs₁ C₁ = true)
+    (h₂ : checkLine M qp₂ qn₂ bp₂ bn₂ k₂ G₂ e₂ hs₂ C₂ = true) (hM : 0 < M) (hs : 0 ≤ s) (ht : 0 ≤ t) (hst : s + t = 1) (hq : s * ((qp₁ : ℝ) - qn₁) + t * ((qp₂ : ℝ) - qn₂) ≤ M * κ ^ 4)
     (hb : s * ((bp₁ : ℝ) - bn₁) + t * ((bp₂ : ℝ) - bn₂) ≤ M * κ ^ 2) (hk : s * k₁ + t * k₂ = r * M * κ) {v e : ℝ → ℝ} (hv : IsReal2 v) (he : IsReal1 e) :
     0 ≤ ∫ y in (-1 : ℝ)..1, lineDensAt r κ v e y := by
   let f : ℕ → ℝ → ℝ := fun | 0 => v | 1 => deriv v | 2 => e | _ => fun _ => 0
@@ -245,7 +245,7 @@ theorem line_nonneg_at {r : ℝ} {qp₁ qn₁ bp₁ bn₁ k₁ G₁ e₁ qp₂ q
     | 1 => hv.smooth'.continuous_deriv le_rfl
     | 2 => he.smooth.continuous_deriv le_rfl
     | _ + 3 => continuous_const
-  have key : ∀ {qp qn bp bn k G e' : ℕ} {hs' : List ℕ}, checkLine M qp qn bp bn k G e' hs' C = true →
+  have key : ∀ {qp qn bp bn k G e' : ℕ} {hs' : List ℕ} {C' : Form}, checkLine M qp qn bp bn k G e' hs' C' = true →
       0 ≤ ∫ y in (-1 : ℝ)..1, (Form.val y (fun a => f a y / (1 - y ^ 2) ^ order₃ a) (poiForm₃ qp qn bp bn k) + ctl (4 * M) [0, 1, 1] fun a => c a y) := fun h => by
     refine integral_nonneg_of_states h order₃ hf (fun i => Or.inr (hf0 i)) hc (fun y => ⟨fun _ => rfl, fun h => absurd h (by norm_num), fun h => absurd h (by norm_num), trivial⟩) fun i y hy => ?_
     match i with
@@ -360,17 +360,23 @@ theorem ends_ok {A H d L qp₁ qn₁ bp₁ bn₁ k₁ qp₂ qn₂ bp₂ bn₂ k�
     push_cast
     linear_combination (50 * L * (d : ℝ) ^ 3) * a1
 
-/-- **The inequality at `r = 99 / 2` on an interval of `κ`.** -/
-theorem line_near {A H d L qp₁ qn₁ bp₁ bn₁ k₁ G₁ e₁ qp₂ qn₂ bp₂ bn₂ k₂ G₂ e₂ : ℕ} {hs₁ hs₂ : List ℕ} (h₁ : checkLine M qp₁ qn₁ bp₁ bn₁ k₁ G₁ e₁ hs₁ C = true)
-    (h₂ : checkLine M qp₂ qn₂ bp₂ bn₂ k₂ G₂ e₂ hs₂ C = true) (hM : 0 < M) (hML : M = d ^ 4 * L) (hd : 0 < d) (hH : 0 < H) (lo : (A : ℝ) ≤ d * κ) (hi : d * κ ≤ A + 2 * H)
-    (q₁ : (qp₁ : ℤ) - qn₁ = numQ A H L 0) (b₁ : (bp₁ : ℤ) - bn₁ = numB A H d L 0) (l₁ : 100 * k₁ = 99 * numK A H d L 0)
-    (q₂ : (qp₂ : ℤ) - qn₂ = numQ A H L 1) (b₂ : (bp₂ : ℤ) - bn₂ = numB A H d L 1) (l₂ : 100 * k₂ = 99 * numK A H d L 1) {v e : ℝ → ℝ} (hv : IsReal2 v) (he : IsReal1 e) :
-    0 ≤ ∫ y in (-1 : ℝ)..1, lineDensAt (99 / 2) κ v e y := by
+/-- The coefficient of the production at `r = rn / rd`. -/
+theorem ends_speed {r : ℝ} {rn rd k₁ k₂ K₁ K₂ : ℕ} (hrd : (rd : ℝ) ≠ 0) (l₁ : 50 * rd * k₁ = rn * K₁) (l₂ : 50 * rd * k₂ = rn * K₂) (hr : r = rn / rd)
+    (hk : s * (K₁ : ℝ) + t * K₂ = 50 * (M : ℝ) * κ) : s * (k₁ : ℝ) + t * k₂ = r * M * κ := by
+  have e₁ : (50 : ℝ) * rd * k₁ = rn * K₁ := by exact_mod_cast l₁
+  have e₂ : (50 : ℝ) * rd * k₂ = rn * K₂ := by exact_mod_cast l₂
+  rw [hr]
+  field_simp
+  linear_combination (s / 50) * e₁ + (t / 50) * e₂ + (rn / 50) * hk
+
+/-- **The inequality at `r = rn / rd` on an interval of `κ`.** -/
+theorem line_near {C₁ C₂ : Form} {r : ℝ} {rn rd A H d L qp₁ qn₁ bp₁ bn₁ k₁ G₁ e₁ qp₂ qn₂ bp₂ bn₂ k₂ G₂ e₂ : ℕ} {hs₁ hs₂ : List ℕ} (h₁ : checkLine M qp₁ qn₁ bp₁ bn₁ k₁ G₁ e₁ hs₁ C₁ = true)
+    (h₂ : checkLine M qp₂ qn₂ bp₂ bn₂ k₂ G₂ e₂ hs₂ C₂ = true) (hM : 0 < M) (hML : M = d ^ 4 * L) (hd : 0 < d) (hH : 0 < H) (hrd : (rd : ℝ) ≠ 0) (lo : (A : ℝ) ≤ d * κ) (hi : d * κ ≤ A + 2 * H)
+    (q₁ : (qp₁ : ℤ) - qn₁ = numQ A H L 0) (b₁ : (bp₁ : ℤ) - bn₁ = numB A H d L 0) (l₁ : 50 * rd * k₁ = rn * numK A H d L 0)
+    (q₂ : (qp₂ : ℤ) - qn₂ = numQ A H L 1) (b₂ : (bp₂ : ℤ) - bn₂ = numB A H d L 1) (l₂ : 50 * rd * k₂ = rn * numK A H d L 1) (hr : r = rn / rd) {v e : ℝ → ℝ} (hv : IsReal2 v)
+    (he : IsReal1 e) : 0 ≤ ∫ y in (-1 : ℝ)..1, lineDensAt r κ v e y := by
   obtain ⟨s, t, hs, ht, hst, hq, hb, hk⟩ := ends_ok hd hH lo hi q₁ b₁ rfl q₂ b₂ rfl
   rw [← hML] at hq hb hk
-  refine line_nonneg_at h₁ h₂ hM hs ht hst hq hb ?_ hv he
-  have e₁ : (100 : ℝ) * k₁ = 99 * (numK A H d L 0 : ℕ) := by exact_mod_cast l₁
-  have e₂ : (100 : ℝ) * k₂ = 99 * (numK A H d L 1 : ℕ) := by exact_mod_cast l₂
-  linear_combination (s / 100) * e₁ + (t / 100) * e₂ + (99 / 100) * hk
+  refine line_nonneg_at h₁ h₂ hM hs ht hst hq hb (ends_speed hrd l₁ l₂ hr hk) hv he
 
 end ShearStability.Cert

@@ -46,7 +46,7 @@ abbrev Mat : Type := EuclideanSpace ℝ (Fin 3 × Fin 3)
 /-- The three coordinate directions. -/
 def axis : Fin 3 → Point := ![(1, 0, 0), (0, 1, 0), (0, 0, 1)]
 
-/-- The partial derivative of a real function in direction `j`. -/
+/-- The partial derivative of a real function in direction `j`, at a point where the function is differentiable. -/
 noncomputable def partialD (j : Fin 3) (f : Point → ℝ) (p : Point) : ℝ := fderiv ℝ f p (axis j)
 
 /-- The divergence of a velocity field. -/
@@ -96,7 +96,7 @@ noncomputable def height : Domain → Point → ℝ
   | infiniteChannel, p => |p.2.1|
   | infinitePipe, p => √(p.2.1 ^ 2 + p.2.2 ^ 2)
 
-/-- One box of periods. Without periods it is the whole flow region. -/
+/-- One box of periods, for positive periods (otherwise it is empty). Without periods it is the whole flow region. -/
 def cell : Domain → Set Point
   | channel Lx Lz => {p | p.1 ∈ Ioo 0 Lx ∧ |p.2.1| < 1 ∧ p.2.2 ∈ Ioo 0 Lz}
   | pipe Lx => {p | p.1 ∈ Ioo 0 Lx ∧ p.2.1 ^ 2 + p.2.2 ^ 2 < 1}
@@ -130,16 +130,16 @@ abbrev L2Vec (D : Domain) : Type := Lp Vec 2 D.boxMeasure
 /-- Square integrable velocity gradients on the box. -/
 abbrev L2Mat (D : Domain) : Type := Lp Mat 2 D.boxMeasure
 
-/-- Pairs of a velocity field and a gradient, with the norm of `H¹`. -/
+/-- Pairs of a velocity field and a matrix field, with the norm of `H¹`. In `V` the second one is the gradient of the first one. -/
 abbrev Pair (D : Domain) : Type := WithLp 2 (L2Vec D × L2Mat D)
 
-/-- `H`: the closure of the test fields in `L²`. These are the divergence-free `L²` fields with the periods of the domain whose normal component
-vanishes at the walls. -/
+/-- `H`: the closure of the test fields in `L²`. By a standard fact, not proved here, these are the divergence-free `L²` fields with the periods of the domain
+whose normal component vanishes at the walls. -/
 noncomputable def spaceH (D : Domain) : Submodule ℝ (L2Vec D) :=
   (Submodule.span ℝ {f : L2Vec D | ∃ φ, IsTestField D φ ∧ f =ᵐ[D.boxMeasure] φ}).topologicalClosure
 
-/-- `V`: the closure of the test fields in `H¹`, as pairs `(u, ∇u)`. These are the divergence-free `H¹` fields with the periods of the domain that
-vanish at the walls. -/
+/-- `V`: the closure of the test fields in `H¹`, as pairs `(u, ∇u)`. By a standard fact, not proved here, these are the divergence-free `H¹` fields with the
+periods of the domain that vanish at the walls. -/
 noncomputable def spaceV (D : Domain) : Submodule ℝ (Pair D) :=
   (Submodule.span ℝ {w : Pair D | ∃ φ, IsTestField D φ ∧ w.fst =ᵐ[D.boxMeasure] φ ∧
     w.snd =ᵐ[D.boxMeasure] gradient φ}).topologicalClosure
@@ -244,7 +244,8 @@ def LerayHopfExistence (F : ShearFlow) (ν : ℝ) : Prop :=
 
 /-! ## The energy limit -/
 
-/-- `ν_E`, the supremum of `-⟨U' u, v⟩ / ‖∇u‖²` over the nonzero fields of `V`. In periodic domains it is a maximum (`energy_method`). -/
+/-- `ν_E`, the supremum of `-⟨U' u, v⟩ / ‖∇u‖²` over the nonzero fields of `V`. For an admissible flow in a
+periodic domain it is a positive maximum (`energy_method`). -/
 noncomputable def criticalViscosity (F : ShearFlow) : ℝ :=
   sSup {r | ∃ w ∈ spaceV F.domain, w ≠ 0 ∧ r = -F.production w.fst / ‖w.snd‖ ^ 2}
 
@@ -299,7 +300,7 @@ def StreamwiseIndependent (F : ShearFlow) (w : Pair F.domain) : Prop :=
 
 end ShearFlow
 
-/-! ## Single wavevectors and the hypotheses (H1) and (H2) of Theorem 4 -/
+/-! ## Single wavevectors and the condition (H) of Theorem 5 -/
 
 /-- A complex velocity. -/
 abbrev CVec : Type := EuclideanSpace ℂ (Fin 3)
@@ -307,7 +308,7 @@ abbrev CVec : Type := EuclideanSpace ℂ (Fin 3)
 /-- A complex velocity gradient, with the entry `(j, i)` for the derivative of component `i` in direction `j`. -/
 abbrev CMat : Type := EuclideanSpace ℂ (Fin 3 × Fin 3)
 
-/-- The partial derivative of a complex function in direction `j`. -/
+/-- The partial derivative of a complex function in direction `j`, at a point where the function is differentiable. -/
 noncomputable def partialDC (j : Fin 3) (f : Point → ℂ) (p : Point) : ℂ := fderiv ℝ f p (axis j)
 
 /-- The gradient of a complex velocity field. -/
@@ -350,10 +351,11 @@ structure IsWaveField (D : Domain) (k : ℝ × ℝ) (φ : Point → CVec) : Prop
   divergence_eq_zero : ∀ p, ∑ j, gradientC φ p (j, j) = 0
   zero_near_walls : ∃ ρ < 1, ∀ p, ρ ≤ D.height p → φ p = 0
 
-/-- Pairs of a complex field and a gradient on the piece of length one. -/
+/-- Pairs of a complex field and a matrix field on the piece of length one. In `V_k` the second one is the gradient of the first one. -/
 abbrev WavePair (D : Domain) : Type := WithLp 2 (Lp CVec 2 D.unitMeasure × Lp CMat 2 D.unitMeasure)
 
-/-- `V_k`: the divergence-free `H¹` fields with the wavevector `k` that vanish at the walls. -/
+/-- `V_k`: the closure in `H¹` of the smooth divergence-free fields with the wavevector `k` that vanish near the walls. By a standard fact, not proved here,
+these are the divergence-free `H¹` fields with the wavevector `k` that vanish at the walls. -/
 noncomputable def spaceVk (D : Domain) (k : ℝ × ℝ) : Submodule ℂ (WavePair D) :=
   (Submodule.span ℂ {w : WavePair D | ∃ φ, IsWaveField D k φ ∧ w.fst =ᵐ[D.unitMeasure] φ ∧
     w.snd =ᵐ[D.unitMeasure] gradientC φ}).topologicalClosure
@@ -373,24 +375,20 @@ noncomputable def waveViscosity (F : ShearFlow) (k : ℝ × ℝ) : ℝ :=
 noncomputable def supViscosity (F : ShearFlow) : ℝ :=
   sSup {r | ∃ k, F.domain.IsWavevector k ∧ k ≠ 0 ∧ r = F.waveViscosity k}
 
-/-- `R^* = 1 / ν^*`, the smallest energy limit over all periods. -/
+/-- `R^* = 1 / ν^*`. For an admissible flow it is the smallest energy limit over all periods (`least_energy_limit`). -/
 noncomputable def leastEnergyLimit (F : ShearFlow) : ℝ := 1 / F.supViscosity
 
 /-- The critical wavevectors: those where `n(k) = ν^*`. -/
 def criticalWavevectors (F : ShearFlow) : Set (ℝ × ℝ) :=
   {k | F.domain.IsWavevector k ∧ k ≠ 0 ∧ F.waveViscosity k = F.supViscosity}
 
-/-- (H1): the maximum `ν^*` is attained at finitely many wavevectors, and at each of them it is a simple eigenvalue: all solutions of the
-critical equation with this wavevector are multiples of one field. -/
+/-- The condition (H) of the paper: the maximum `ν^*` is attained, at finitely many wavevectors `k ≠ 0`, and at each of them it is a simple eigenvalue: all solutions
+of the critical equation with this wavevector are multiples of one field. (In the first two versions of the paper this was (H1).) -/
 def HypothesisH1 (F : ShearFlow) : Prop :=
   F.criticalWavevectors.Nonempty ∧ F.criticalWavevectors.Finite ∧ ∀ k ∈ F.criticalWavevectors,
     ∃ f ∈ spaceVk F.domain k, f ≠ 0 ∧ ∀ w ∈ spaceVk F.domain k,
       (∀ φ ∈ spaceVk F.domain k, (F.supViscosity : ℂ) * inner ℂ φ.snd w.snd + F.waveProduction w.fst φ.fst = 0) ↔
         ∃ c : ℂ, w = c • f
-
-/-- (H2): no three critical wavevectors, repetition allowed, add up to zero. -/
-def HypothesisH2 (F : ShearFlow) : Prop :=
-  ∀ k₁ ∈ F.criticalWavevectors, ∀ k₂ ∈ F.criticalWavevectors, ∀ k₃ ∈ F.criticalWavevectors, k₁ + k₂ + k₃ ≠ 0
 
 /-- The same profile and rotation in another domain. -/
 def withDomain (F : ShearFlow) (D : Domain) : ShearFlow := ⟨D, F.profile, F.rotation⟩
@@ -406,15 +404,15 @@ def poiseuille (Lx Lz q : ℝ) : ShearFlow := ⟨.channel Lx Lz, fun y => 1 - y 
 /-- Pipe flow `U = 1 - r²`. -/
 def pipeFlow (Lx : ℝ) : ShearFlow := ⟨.pipe Lx, fun s => 1 - s, 0⟩
 
-/-- The field of Section 4 that can be checked by hand. -/
+/-- The field of Section 2 that can be checked by hand. -/
 noncomputable def handField (p : Point) : Vec :=
   WithLp.toLp 2 ![-2 * (1 - p.2.1 ^ 2) * Real.cos (3 * p.2.2 / 2), (1 - p.2.1 ^ 2) ^ 2 * Real.cos (3 * p.2.2 / 2),
     8 / 3 * p.2.1 * (1 - p.2.1 ^ 2) * Real.sin (3 * p.2.2 / 2)]
 
-/-- The boxes of Theorem 5: `L_x / π` and `R_c`. -/
+/-- The boxes of Theorem 6: `L_x / π` and `R_c`. -/
 noncomputable def couetteTable : Fin 4 → ℝ × ℝ := ![(1.75, 24.25), (2, 23.63), (3, 22.07), (4, 21.50)]
 
-/-- The lengths of Theorem 6: `a₀ = 2 π / L_x` and `R_c`. -/
+/-- The lengths of Theorem 7: `a₀ = 2 π / L_x` and `R_c`. -/
 noncomputable def pipeTable : Fin 5 → ℝ × ℝ := ![(5 / 2, 87.3), (1, 82.7), (5 / 8, 82.3), (1 / 2, 82.2), (5 / 16, 82.0)]
 
 end ShearStability

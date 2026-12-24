@@ -1,11 +1,12 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
+public import ShearStability.Pipe.BoxEnergy
 public import ShearStability.Pipe.Critical
 public import ShearStability.Pipe.Finite
 
 /-!
-# The hypotheses (H1) and (H2) for pipe flow, and its shear at the wall
+# The condition (H) for pipe flow, and its shear at the wall
 -/
 
 @[expose] public section
@@ -45,35 +46,46 @@ theorem criticalWavevectors_pipe (L : ℝ) : (pipeFlow L).criticalWavevectors = 
   simp only [waveViscosity_pipe, supViscosity_pipe]
   rfl
 
-private theorem hypothesis_pipe (L : ℝ) : (pipeFlow L).HypothesisH1 ∧ (pipeFlow L).HypothesisH2 := by
+private theorem hypothesis_pipe (L : ℝ) : (pipeFlow L).HypothesisH1 := by
   obtain ⟨h1, h2, h3⟩ := hypothesisH1_pipe
-  refine ⟨⟨?_, ?_, fun k hk => ?_⟩, ?_⟩
+  refine ⟨?_, ?_, fun k hk => ?_⟩
   · rwa [criticalWavevectors_pipe]
   · rwa [criticalWavevectors_pipe]
   · rw [criticalWavevectors_pipe] at hk
     have h := h3 k hk
     rw [← supViscosity_pipe L, ← show (spaceVk (.pipe L) k : Submodule ℂ (WavePair (.pipe 1))) = spaceVk (pipeFlow 1).domain k from spaceVk_pipe L k] at h
     exact h
-  · rw [ShearFlow.HypothesisH2, criticalWavevectors_pipe]
-    exact hypothesisH2_pipe
+
+/-- The energy limit of the pipe of length `2 π` is below `81.545` (`BoxEnergy.lean`). -/
+theorem lt_supViscosity_pipe : 1 / 81.55 < (pipeFlow 1).supViscosity := by
+  obtain ⟨h1, h2⟩ := pipe_energyLimit_lt 1
+  have h3 := criticalViscosity_le_supViscosity (pipeFlow 1) (pipeFlow_admissible one_pos) (.pipe (2 * Real.pi / (pipeTable 1).1))
+    (show 0 < 2 * Real.pi / (pipeTable 1).1 by simp [pipeTable, Real.pi_pos]) Iff.rfl
+  refine lt_of_lt_of_le ?_ h3
+  change 1 / 81.55 < (pipeFlow (2 * Real.pi / (pipeTable 1).1)).criticalViscosity
+  replace h2 : (pipeFlow (2 * Real.pi / (pipeTable 1).1)).energyLimit < 81.545 := h2
+  rw [ShearFlow.energyLimit] at h1 h2
+  have h4 := one_div_pos.1 h1
+  rw [div_lt_iff₀ h4] at h2
+  rw [div_lt_iff₀ (by norm_num)]
+  linarith
 
 end Tube
 
 /-- **Proposition 1**, pipe flow. -/
-theorem prop_H1_pipe_proof (Lx : ℝ) : (pipeFlow Lx).HypothesisH1 ∧ (pipeFlow Lx).HypothesisH2 := Tube.hypothesis_pipe Lx
+theorem prop_H1_pipe_proof (Lx : ℝ) : (pipeFlow Lx).HypothesisH1 := Tube.hypothesis_pipe Lx
 
-theorem prop_H1_pipe_numbers_proof (Lx : ℝ) : 81.40 < (pipeFlow Lx).leastEnergyLimit ∧ (pipeFlow Lx).leastEnergyLimit < 81.60 ∧
-    ∀ k ∈ (pipeFlow Lx).criticalWavevectors, (k.2 = 1 ∨ k.2 = -1) ∧ |k.1| < 5 / 2 := by
-  have h1 := Tube.supViscosity_pipe_gt'
+theorem prop_H1_pipe_numbers_proof (Lx : ℝ) : 81.40 < (pipeFlow Lx).leastEnergyLimit ∧ (pipeFlow Lx).leastEnergyLimit < 81.55 ∧
+    ∀ k ∈ (pipeFlow Lx).criticalWavevectors, k.2 = 1 ∨ k.2 = -1 := by
+  have h1 := Tube.lt_supViscosity_pipe
   have h2 := Tube.supViscosity_pipe_le
   have h0 : 0 < (pipeFlow 1).supViscosity := lt_trans (by norm_num) h1
   rw [ShearFlow.leastEnergyLimit, Tube.supViscosity_pipe, Tube.criticalWavevectors_pipe]
   refine ⟨?_, ?_, fun k hk => ?_⟩
   · rw [lt_div_iff₀ h0]; linarith
   · rw [div_lt_iff₀ h0]; rw [div_lt_iff₀ (by norm_num)] at h1; linarith
-  · obtain ⟨m, hm, e, ha⟩ := Tube.critical_pipe hk
+  · obtain ⟨m, hm, e, -⟩ := Tube.critical_pipe hk
     have e2 : k.2 = m := congrArg Prod.snd e
-    refine ⟨?_, ha⟩
     rcases (abs_eq zero_le_one).1 hm with rfl | rfl
     · exact Or.inl (by rw [e2]; norm_num)
     · exact Or.inr (by rw [e2]; norm_num)
