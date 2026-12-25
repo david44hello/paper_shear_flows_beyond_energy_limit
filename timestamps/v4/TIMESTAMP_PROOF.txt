@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-25 10:50:31 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: e625373bd877ab138e584e4071d370d9f922a144d3c00b69eea35cd9e56ecad4
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-25 10:50:25 UTC (signed by DigiCert, serial 0xA0FD067C5343B7C6E7876FDA04F5365D; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-25 10:50 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981549 at 2026-12-25 11:52:22 UTC (block hash 000000000000000000000a9c210a1e3eb76d27a078532a75a614f2834ce88be2; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -24,8 +24,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 e625373bd877ab138e584e4071d370d9f922a144d3c00b69eea35cd9e56ecad4) at 2026-12-25 10:50:25 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): shear_flows_beyond_energy_limit_v4.pdf.tsr certifies shear_flows_beyond_energy_limit_v4.pdf (SHA-256 3e594f36ebe94b8dc5255c19e0f91692c4007751fc77d76eb8d2b7fc4c0e4f0b) at 2026-12-25 10:50:25 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 e625373bd877ab138e584e4071d370d9f922a144d3c00b69eea35cd9e56ecad4) — Pending Bitcoin confirmation — submitted 2026-12-25 10:50 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): shear_flows_beyond_energy_limit_v4.pdf.ots certifies shear_flows_beyond_energy_limit_v4.pdf (SHA-256 3e594f36ebe94b8dc5255c19e0f91692c4007751fc77d76eb8d2b7fc4c0e4f0b) — Pending Bitcoin confirmation — submitted 2026-12-25 10:50 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 e625373bd877ab138e584e4071d370d9f922a144d3c00b69eea35cd9e56ecad4) — Confirmed in Bitcoin block #981549 at 2026-12-25 11:52:22 UTC (block 000000000000000000000a9c210a1e3eb76d27a078532a75a614f2834ce88be2).
+- OpenTimestamps (.ots): shear_flows_beyond_energy_limit_v4.pdf.ots certifies shear_flows_beyond_energy_limit_v4.pdf (SHA-256 3e594f36ebe94b8dc5255c19e0f91692c4007751fc77d76eb8d2b7fc4c0e4f0b) — Confirmed in Bitcoin block #981549 at 2026-12-25 11:52:22 UTC (block 000000000000000000000a9c210a1e3eb76d27a078532a75a614f2834ce88be2).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
