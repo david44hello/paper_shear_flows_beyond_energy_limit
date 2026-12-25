@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you cite this preprint, please use the metadata below."
-title: "Global stability of three-dimensional shear flows beyond the energy limit"
+title: "Plane Couette, plane Poiseuille and pipe flow stay globally stable beyond the energy limit"
 type: article
 authors:
   - family-names: "Goel"
     given-names: "Dave"
     orcid: "https://orcid.org/0009-0008-7568-1943"
-version: "v3"
-date-released: 2026-12-24
+version: "v4"
+date-released: 2026-12-25
 doi: "10.5281/zenodo.25547909"
 repository-code: "https://github.com/david44hello/paper_shear_flows_beyond_energy_limit"
