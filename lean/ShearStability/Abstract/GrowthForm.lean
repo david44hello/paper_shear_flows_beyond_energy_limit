@@ -147,9 +147,9 @@ theorem exists_growth_estimate (D : E.CriticalSpace) {K₁ : Submodule ℝ H} [F
 
 /-- If a critical field is an eigenvector of the skew part, then for every viscosity slightly below `ν_E` a functional
 `Q(u) - ‖u‖²` with a finite sum of squares `Q` of test fields grows along the linearized flow, and it is positive
-somewhere. -/
-theorem exists_growth_form (h : E.HasNeutral) : ∃ δ > 0, ∀ ν, E.nuE - δ < ν → ν < E.nuE → ∃ Q : E.TestForm,
-    (∃ c > 0, ∀ u, c * ‖u‖ ^ 2 ≤ Q.rate ν u + 2 * E.energy ν u) ∧ ∃ h : H, ‖h‖ ^ 2 < Q.val h := by
+at a critical field. -/
+theorem exists_growth_form_on_critical (h : E.HasNeutral) : ∃ δ > 0, ∀ ν, E.nuE - δ < ν → ν < E.nuE → ∃ Q : E.TestForm,
+    (∃ c > 0, ∀ u, c * ‖u‖ ^ 2 ≤ Q.rate ν u + 2 * E.energy ν u) ∧ ∃ k ∈ E.critical, ‖E.emb k‖ ^ 2 < Q.val (E.emb k) := by
   obtain ⟨D⟩ := E.nonempty_criticalSpace
   obtain ⟨K₁, hK₁, hrot, hno, hne⟩ := D.exists_neutralSpace
   obtain ⟨h₀, hh₀, hh₀0⟩ := hne h
@@ -166,10 +166,12 @@ theorem exists_growth_form (h : E.HasNeutral) : ∃ δ > 0, ∀ ν, E.nuE - δ <
     ((eventually_sumForm_near (pair E.emb E.emb) (E.linL ν) coef v (half_pos hc)).and
       (E.eventually_val_near coef v (by norm_num : (0 : ℝ) < 1 / 2)))
   obtain ⟨Q, hQval, hQrate⟩ := E.exists_testForm coef φ hφ
-  refine ⟨Q, ⟨c / 2, half_pos hc, fun u => ?_⟩, h₀, ?_⟩
+  refine ⟨Q, ⟨c / 2, half_pos hc, fun u => ?_⟩, D.lift ⟨h₀, hK₁ hh₀⟩, D.lift_critical _, ?_⟩
   · rw [hQrate]
     linarith [(abs_le.1 (h1 u)).1, hcc u]
-  · have h3 : ∑ i, coef i * inner ℝ h₀ (E.emb (v i)) ^ 2 = 2 * ‖h₀‖ ^ 2 := by
+  · rw [D.emb_lift]
+    change ‖h₀‖ ^ 2 < Q.val h₀
+    have h3 : ∑ i, coef i * inner ℝ h₀ (E.emb (v i)) ^ 2 = 2 * ‖h₀‖ ^ 2 := by
       have h4 : ∑ j, inner ℝ h₀ (b j : H) ^ 2 = ‖h₀‖ ^ 2 := by
         have h5 := b.sum_sq_norm_inner_left ⟨h₀, hh₀⟩
         simpa [Real.norm_eq_abs, sq_abs] using h5
@@ -180,6 +182,16 @@ theorem exists_growth_form (h : E.HasNeutral) : ∃ δ > 0, ∀ ν, E.nuE - δ <
     rw [h3, ← hQval] at h7
     have h8 : 0 < ‖h₀‖ ^ 2 := by have := norm_pos_iff.2 hh₀0; positivity
     linarith
+
+/-- If a critical field is an eigenvector of the skew part, then for every viscosity slightly below `ν_E` a functional
+`Q(u) - ‖u‖²` with a finite sum of squares `Q` of test fields grows along the linearized flow, and it is positive
+somewhere. -/
+theorem exists_growth_form (h : E.HasNeutral) : ∃ δ > 0, ∀ ν, E.nuE - δ < ν → ν < E.nuE → ∃ Q : E.TestForm,
+    (∃ c > 0, ∀ u, c * ‖u‖ ^ 2 ≤ Q.rate ν u + 2 * E.energy ν u) ∧ ∃ h : H, ‖h‖ ^ 2 < Q.val h := by
+  obtain ⟨δ, hδ, hp⟩ := E.exists_growth_form_on_critical h
+  refine ⟨δ, hδ, fun ν hν hν' => ?_⟩
+  obtain ⟨Q, hQ, k, -, hk⟩ := hp ν hν hν'
+  exact ⟨Q, hQ, E.emb k, hk⟩
 
 end EnergySystem
 

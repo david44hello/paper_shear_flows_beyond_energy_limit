@@ -3,16 +3,14 @@
   "solution_module": "RegistrySolution",
   "definition_names": [],
   "theorem_names": [
-    "ShearStability.leray_hopf_existence",
     "ShearStability.thm_iff",
-    "ShearStability.energy_method",
     "ShearStability.thm_shear",
     "ShearStability.thm_shear_pipe",
     "ShearStability.thm_shear_couette",
     "ShearStability.thm_shear_poiseuille",
     "ShearStability.thm_shear_channel",
     "ShearStability.thm_rot",
-    "ShearStability.least_energy_limit",
+    "ShearStability.thm_nearhalf",
     "ShearStability.thm_periods",
     "ShearStability.prop_H1_couette",
     "ShearStability.prop_H1_couette_numbers",
@@ -26,8 +24,7 @@
     "ShearStability.thm_numbers",
     "ShearStability.numbers_beyond_energy_limit",
     "ShearStability.thm_pipe",
-    "ShearStability.pipe_beyond_energy_limit",
-    "ShearStability.hand_field"
+    "ShearStability.pipe_beyond_energy_limit"
   ],
   "permitted_axioms": [
     "propext",

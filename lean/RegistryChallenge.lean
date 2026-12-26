@@ -16,10 +16,9 @@ public import Mathlib.Tactic
 public import Mathlib.MeasureTheory.Integral.Average
 
 /-!
-# Global stability of three-dimensional shear flows beyond the energy limit
+# Plane Couette, plane Poiseuille and pipe flow stay globally stable beyond the energy limit
 
-The compared statements of the paper *Global stability of three-dimensional shear flows beyond the energy limit* by Dave Goel: Theorems 1, 2, 3, 5,
-6 and 7, Proposition 1, and the facts of Sections 2, 4 and 5 that go with them, with the numbers of version 3. Theorem 4 of the paper is not formalized. The file imports Mathlib only.
+The compared statements of the paper *Plane Couette, plane Poiseuille and pipe flow stay globally stable beyond the energy limit* by Dave Goel: Theorems 1 to 7, Proposition 1, the special cases of these theorems, and bounds in Sections 5 and 6, with the numbers of version 4. The file imports Mathlib only.
 
 * First come the definitions: points, velocity fields and gradients, the channel and the pipe with and without periods, test fields, the spaces `H` and
   `V`, base flows, Leray-Hopf solutions, global stability, the energy limit, linear stability, single wavevectors, and the three classical flows.
@@ -30,7 +29,7 @@ A point is `(x, y, z)`: `x` runs along the stream. In the channel `y` is the dir
 `0, 1, 2`. The Reynolds number is `R = 1/ν`.
 
 Outside the range for which a definition is meant, Lean still gives a value: a supremum of real numbers that does not exist is `0`, and so are the
-integral of a function that is not integrable, the derivative of a function that is not differentiable, and a quotient by zero. All periods in the theorems are positive. Only in Proposition 1 and in the bounds for `R^*` after it they are arbitrary, because they play no role there. For admissible flows `energy_method` shows that `ν_E` is positive and attained in a periodic channel or pipe, and `least_energy_limit` shows that `ν^*` is positive and that some choice of positive periods has the energy limit `R^* = 1/ν^*`. The integrals exist, because the fields are square integrable, and the profile, its derivative and the test fields are bounded.
+integral of a function that is not integrable, the derivative of a function that is not differentiable, and a quotient by zero. All periods in the theorems are positive. Only in Proposition 1 and in the bounds for `R^*` after it are they arbitrary, because they play no role there. For admissible flows the accompanying library proves in `energy_method` that `ν_E` is positive and attained in a periodic channel or pipe, and its `least_energy_limit` shows that `ν^*` is positive and that some choice of positive periods has the energy limit `R^* = 1/ν^*`. The integrals exist, because the fields are square integrable, and the profile, its derivative and the test fields are bounded.
 -/
 
 @[expose] public section
@@ -171,7 +170,7 @@ noncomputable def base (F : ShearFlow) (p : Point) : ℝ :=
   | .pipe _ => F.profile (p.2.1 ^ 2 + p.2.2 ^ 2)
   | .infinitePipe => F.profile (p.2.1 ^ 2 + p.2.2 ^ 2)
 
-/-- The assumptions of Section 2: positive periods, a smooth profile, `U'` not identically zero, no rotation in the pipe. -/
+/-- The assumptions of Section 2: positive periods, a profile smooth on the physical interval, `U'` not identically zero there, no rotation in the pipe. -/
 structure Admissible (F : ShearFlow) : Prop where
   periods : F.domain.PosPeriods
   smooth_channel : ¬ F.domain.IsPipe → ContDiffOn ℝ ∞ F.profile (Icc (-1) 1)
@@ -425,26 +424,11 @@ noncomputable def pipeTable : Fin 5 → ℝ × ℝ := ![(5 / 2, 87.3), (1, 82.7)
 
 /-! ## The statements -/
 
-/-- **Existence of solutions** (cited in the paper). For every flow of Section 2 (`ShearFlow.Admissible`) in a periodic channel or pipe, every initial
-state in `H` has a Leray-Hopf solution for all times, at every viscosity `ν > 0`. -/
-theorem leray_hopf_existence (F : ShearFlow) (hF : F.Admissible) (hper : F.domain.IsPeriodic) (ν : ℝ) (hν : 0 < ν) :
-    F.LerayHopfExistence ν := by
-  sorry
-
 /-- **Theorem 1.** For every flow of Section 2 in a periodic channel or pipe: `R_G = R_E` if and only if `R_L = R_E`, and
 `R_L = R_E` if and only if `K` contains an eigenvector of `A`. -/
 theorem thm_iff (F : ShearFlow) (hF : F.Admissible) (hper : F.domain.IsPeriodic) :
     (F.globalLimit = F.energyLimit ↔ F.linearLimit = F.energyLimit) ∧
       (F.linearLimit = F.energyLimit ↔ F.HasCriticalEigenvector) := by
-  sorry
-
-/-- The energy method, for every flow of Section 2 in a periodic channel or pipe: `ν_E` is positive and attained, `G_ν(u) ≥ (ν - ν_E) ‖∇u‖²` on `V`, the
-critical fields form a linear space of finite dimension, and `R_E ≤ R_G` and `R_E ≤ R_L`. -/
-theorem energy_method (F : ShearFlow) (hF : F.Admissible) (hper : F.domain.IsPeriodic) :
-    0 < F.criticalViscosity ∧ (∃ w ∈ F.criticalFields, w ≠ 0) ∧
-      (∀ ν, ∀ w ∈ spaceV F.domain, (ν - F.criticalViscosity) * ‖w.snd‖ ^ 2 ≤ F.energyForm ν w) ∧
-      (∃ K : Submodule ℝ (Pair F.domain), (K : Set (Pair F.domain)) = F.criticalFields ∧ FiniteDimensional ℝ K) ∧
-      (F.energyLimit : EReal) ≤ F.globalLimit ∧ (F.energyLimit : EReal) ≤ F.linearLimit := by
   sorry
 
 /-- **Theorem 2.** Take a flow of Section 2 in a periodic channel or pipe. If `U' ≠ 0` at one wall at least and `U'/2 - q` is not identically zero, then
@@ -476,7 +460,7 @@ theorem thm_shear_channel (Lx Lz : ℝ) (U : ℝ → ℝ) (hLx : 0 < Lx) (hLz : 
       (⟨.channel Lx Lz, U, 0⟩ : ShearFlow).globalLimit := by
   sorry
 
-/-- **Theorem 3.** Rotating plane Couette flow with any periods. For `q ≠ 1/2`, `R_G > R_E`. For `q = 1/2`, `R_G = R_E` if and only if `K`
+/-- **Theorem 3.** Rotating plane Couette flow with any positive periods. For `q ≠ 1/2`, `R_G > R_E`. For `q = 1/2`, `R_G = R_E` if and only if `K`
 contains a nonzero field that does not depend on `x`. -/
 theorem thm_rot (Lx Lz : ℝ) (hLx : 0 < Lx) (hLz : 0 < Lz) :
     (∀ q ≠ 1 / 2, ((couette Lx Lz q).energyLimit : EReal) < (couette Lx Lz q).globalLimit) ∧
@@ -484,20 +468,19 @@ theorem thm_rot (Lx Lz : ℝ) (hLx : 0 < Lx) (hLz : 0 < Lz) :
         ∃ w ∈ (couette Lx Lz (1 / 2)).criticalFields, w ≠ 0 ∧ (couette Lx Lz (1 / 2)).StreamwiseIndependent w) := by
   sorry
 
-/-- For every flow of Section 2, `R^*` is the smallest energy limit over all periods, and the energy limit of the infinite channel or pipe. In detail: `ν^*`
-is positive, no domain of the same kind (channel or pipe) with positive periods and the same profile and rotation has a smaller energy limit, some choice of the periods gives
-exactly this one, and so does the domain without periods. -/
-theorem least_energy_limit (F : ShearFlow) (hF : F.Admissible) :
-    0 < F.supViscosity ∧
-      (∀ D : Domain, D.PosPeriods → (D.IsPipe ↔ F.domain.IsPipe) → F.leastEnergyLimit ≤ (F.withDomain D).energyLimit) ∧
-      (∃ D : Domain, D.IsPeriodic ∧ D.PosPeriods ∧ (D.IsPipe ↔ F.domain.IsPipe) ∧
-        (F.withDomain D).energyLimit = F.leastEnergyLimit) ∧
-      ∀ D : Domain, ¬ D.IsPeriodic → (D.IsPipe ↔ F.domain.IsPipe) → (F.withDomain D).energyLimit = F.leastEnergyLimit := by
+/-- **Theorem 4.** In a plane Couette box with positive periods, suppose every critical field at `q = 1/2` is independent of `x`.
+Then for `q` sufficiently close to `1/2`, depending only on the box, `R_G = R_L = R_E / (2 √(q(1-q)))`. -/
+theorem thm_nearhalf (Lx Lz : ℝ) (hLx : 0 < Lx) (hLz : 0 < Lz)
+    (hK : ∀ w ∈ (couette Lx Lz (1 / 2)).criticalFields, (couette Lx Lz (1 / 2)).StreamwiseIndependent w) :
+    ∃ ε > (0 : ℝ), ∀ q : ℝ, |q - 1 / 2| < ε →
+      (couette Lx Lz q).globalLimit = (couette Lx Lz q).linearLimit ∧
+      (couette Lx Lz q).linearLimit = (((couette Lx Lz q).energyLimit / (2 * Real.sqrt (q * (1 - q))) : ℝ) : EReal) := by
   sorry
 
 /-- **Theorem 5.** Take a flow of Section 2 with `U` and `q` as in Theorem 2, and assume (H) (`HypothesisH1`). There are a margin `δ > 0` and a rate `rate > 0`,
-depending on `U` and `q` only, such that for `0 < R ≤ R^* + δ` and for all periods, and also in the infinite channel or pipe, every solution decays like
-`‖u(t)‖ ≤ 2 exp(-rate t) ‖u(0)‖`, whatever its size. So `R_G ≥ R^* + δ` for all periods. The periods of `F.domain` play no role in `R^*`, `δ` and `rate`,
+depending on `U` and `q` only. For `0 < R ≤ R^* + δ` each solution satisfies `‖u(t)‖ ≤ 2 exp(-rate t) ‖u(0)‖` for every `t ≥ 0`, whatever its size.
+This holds for all positive periods in the same geometry as `F` and in the corresponding infinite channel or pipe.
+So `R_G ≥ R^* + δ` throughout. The periods of `F.domain` play no role in `R^*`, `δ` and `rate`,
 only whether `F.domain` is a channel or a pipe. -/
 theorem thm_periods (F : ShearFlow) (hF : F.Admissible) (hwall : F.ShearAtWall) (htilt : F.TiltNonzero)
     (h : F.HypothesisH1) :
@@ -518,7 +501,7 @@ theorem prop_H1_couette_numbers (Lx Lz q : ℝ) :
   sorry
 
 /-- **Theorem 5 for plane Couette flow**, without further hypotheses, at every rotation number `q ≠ 1/2`, for all periods and in the infinite
-channel. -/
+channel. The decay bound holds for every `t ≥ 0`. -/
 theorem thm_periods_couette (q : ℝ) (hq : q ≠ 1 / 2) :
     ∃ δ > 0, ∃ rate > 0, ∀ D : Domain, D.PosPeriods → ¬ D.IsPipe →
       (∀ R, 0 < R → R ≤ (couette 1 1 q).leastEnergyLimit + δ →
@@ -538,7 +521,7 @@ theorem prop_H1_poiseuille_numbers (Lx Lz q : ℝ) :
       ∀ k ∈ (poiseuille Lx Lz q).criticalWavevectors, k.1 = 0 := by
   sorry
 
-/-- **Theorem 5 for plane Poiseuille flow**, without further hypotheses, at every rotation number, for all periods and in the infinite channel. -/
+/-- **Theorem 5 for plane Poiseuille flow**, without further hypotheses, at every rotation number, for all periods and in the infinite channel. The decay bound holds for every `t ≥ 0`. -/
 theorem thm_periods_poiseuille (q : ℝ) :
     ∃ δ > 0, ∃ rate > 0, ∀ D : Domain, D.PosPeriods → ¬ D.IsPipe →
       (∀ R, 0 < R → R ≤ (poiseuille 1 1 q).leastEnergyLimit + δ →
@@ -557,7 +540,7 @@ theorem prop_H1_pipe_numbers (Lx : ℝ) : 81.40 < (pipeFlow Lx).leastEnergyLimit
     ∀ k ∈ (pipeFlow Lx).criticalWavevectors, k.2 = 1 ∨ k.2 = -1 := by
   sorry
 
-/-- **Theorem 5 for pipe flow**, without further hypotheses, for all periods and in the infinite pipe. -/
+/-- **Theorem 5 for pipe flow**, without further hypotheses, for all periods and in the infinite pipe. The decay bound holds for every `t ≥ 0`. -/
 theorem thm_periods_pipe :
     ∃ δ > 0, ∃ rate > 0, ∀ D : Domain, D.PosPeriods → D.IsPipe →
       (∀ R, 0 < R → R ≤ (pipeFlow 1).leastEnergyLimit + δ →
@@ -592,22 +575,6 @@ theorem pipe_beyond_energy_limit (i : Fin 5) :
     0 < (pipeFlow (2 * Real.pi / (pipeTable i).1)).energyLimit ∧
       (pipeFlow (2 * Real.pi / (pipeTable i).1)).energyLimit < ![82.88, 81.545, 81.634, 81.545, 81.591] i ∧
       ![1.053, 1.014, 1.008, 1.008, 1.005] i * (pipeFlow (2 * Real.pi / (pipeTable i).1)).energyLimit < (pipeTable i).2 := by
-  sorry
-
-/-- The field is divergence free, zero at both walls, and in every box whose spanwise period is a positive multiple of `4π/3` it has
-the averages `-⟨u v⟩ = 16/35` and `⟨|∇u|²⟩ = 604/63`. So for `R > 0` the number `-⟨u v⟩ - ⟨|∇u|²⟩ / R`, production minus dissipation in plane Couette
-flow, is positive if and only if `R > 755/36`. By the energy identity, which is not stated here, this number is the initial rate of change of the energy
-`⟨|u|²⟩ / 2`. -/
-theorem hand_field (Lx : ℝ) (hLx : 0 < Lx) (n : ℕ) (hn : 0 < n) :
-    (∀ p, divergence handField p = 0) ∧ (∀ p : Point, |p.2.1| = 1 → handField p = 0) ∧
-      ((∀ p, handField (p + (Lx, 0, 0)) = handField p) ∧
-        ∀ p, handField (p + (0, 0, n * (4 * Real.pi / 3))) = handField p) ∧
-      -(⨍ p in (Domain.channel Lx (n * (4 * Real.pi / 3))).cell, handField p 0 * handField p 1) = 16 / 35 ∧
-      (⨍ p in (Domain.channel Lx (n * (4 * Real.pi / 3))).cell, ‖gradient handField p‖ ^ 2) = 604 / 63 ∧
-      ∀ R : ℝ, 0 < R →
-        (0 < -(⨍ p in (Domain.channel Lx (n * (4 * Real.pi / 3))).cell, handField p 0 * handField p 1) -
-          1 / R * ⨍ p in (Domain.channel Lx (n * (4 * Real.pi / 3))).cell, ‖gradient handField p‖ ^ 2 ↔
-          755 / 36 < R) := by
   sorry
 
 end ShearStability

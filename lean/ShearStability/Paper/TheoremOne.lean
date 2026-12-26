@@ -125,7 +125,7 @@ theorem thm_iff_proof (F : ShearFlow) (hF : F.Admissible) (hper : F.domain.IsPer
     exact ⟨iff_of_false hG.ne' hL.ne', iff_of_false hL.ne' h⟩
 
 /-- The energy method (Section 2): `ν_E` is positive and attained, `G_ν(u) ≥ (ν - ν_E) ‖∇u‖²` on `V`, the critical fields form
-a linear space of finite dimension, and the flow is globally and linearly stable up to `R_E`. -/
+a linear space of finite dimension, and `R_E ≤ R_G` and `R_E ≤ R_L`. Stability here is for `0 < R < R_E`. -/
 theorem energy_method_proof (F : ShearFlow) (hF : F.Admissible) (hper : F.domain.IsPeriodic) :
     0 < F.criticalViscosity ∧ (∃ w ∈ F.criticalFields, w ≠ 0) ∧
       (∀ ν, ∀ w ∈ spaceV F.domain, (ν - F.criticalViscosity) * ‖w.snd‖ ^ 2 ≤ F.energyForm ν w) ∧

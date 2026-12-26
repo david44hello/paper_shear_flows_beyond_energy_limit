@@ -163,7 +163,7 @@ noncomputable def base (F : ShearFlow) (p : Point) : ℝ :=
   | .pipe _ => F.profile (p.2.1 ^ 2 + p.2.2 ^ 2)
   | .infinitePipe => F.profile (p.2.1 ^ 2 + p.2.2 ^ 2)
 
-/-- The assumptions of Section 2: positive periods, a smooth profile, `U'` not identically zero, no rotation in the pipe. -/
+/-- The assumptions of Section 2: positive periods, a profile smooth on the physical interval, `U'` not identically zero there, no rotation in the pipe. -/
 structure Admissible (F : ShearFlow) : Prop where
   periods : F.domain.PosPeriods
   smooth_channel : ¬ F.domain.IsPipe → ContDiffOn ℝ ∞ F.profile (Icc (-1) 1)

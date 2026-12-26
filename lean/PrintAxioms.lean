@@ -21,6 +21,10 @@ import ShearStability
 #print axioms ShearStability.thm_shear_channel
 #check @ShearStability.thm_rot
 #print axioms ShearStability.thm_rot
+#check @ShearStability.thm_nearhalf
+#print axioms ShearStability.thm_nearhalf
+#check @ShearStability.Near.short_box
+#print axioms ShearStability.Near.short_box
 #check @ShearStability.least_energy_limit
 #print axioms ShearStability.least_energy_limit
 #check @ShearStability.thm_periods

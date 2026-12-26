@@ -12,6 +12,8 @@ public import ShearStability.Numbers.Box.BoxD
 public import ShearStability.Paper.HandField
 public import ShearStability.Paper.TheoremOne
 public import ShearStability.Paper.TheoremTwo
+public import ShearStability.Near.Main
+public import ShearStability.Near.Example
 public import ShearStability.Periods.Least
 public import ShearStability.Periods.Main
 public import ShearStability.Pipe.BoxEnergy
@@ -25,9 +27,9 @@ public import ShearStability.Pipe.Data.L1005.Main
 public import Mathlib.MeasureTheory.Integral.Average
 
 /-!
-# The statements of Theorems 1, 2, 3, 5, 6 and 7, of Proposition 1, and of the facts of Sections 2, 4, 5 and 6 that go with them
+# The statements of Theorems 1 to 7, of Proposition 1, and of the facts of Sections 2, 4, 5 and 6 that go with them
 
-The numbers are those of version 3 of the paper. Theorem 4 of the paper is not formalized. All periods are positive, except in Proposition 1 and in the bounds for `R^*` after it, where they play no role.
+The numbers are those of version 4 of the paper. All periods are positive, except in Proposition 1 and in the bounds for `R^*` after it, where they play no role.
 -/
 
 @[expose] public section
@@ -88,7 +90,7 @@ theorem thm_shear_channel (Lx Lz : ℝ) (U : ℝ → ℝ) (hLx : 0 < Lx) (hLz : 
       (⟨.channel Lx Lz, U, 0⟩ : ShearFlow).globalLimit :=
   thm_shear_channel_proof Lx Lz U hLx hLz hU hwall
 
-/-- **Theorem 3.** Rotating plane Couette flow with any periods. For `q ≠ 1/2`, `R_G > R_E`. For `q = 1/2`, `R_G = R_E` if and only if `K`
+/-- **Theorem 3.** Rotating plane Couette flow with any positive periods. For `q ≠ 1/2`, `R_G > R_E`. For `q = 1/2`, `R_G = R_E` if and only if `K`
 contains a nonzero field that does not depend on `x`. -/
 theorem thm_rot (Lx Lz : ℝ) (hLx : 0 < Lx) (hLz : 0 < Lz) :
     (∀ q ≠ 1 / 2, ((couette Lx Lz q).energyLimit : EReal) < (couette Lx Lz q).globalLimit) ∧
@@ -96,6 +98,15 @@ theorem thm_rot (Lx Lz : ℝ) (hLx : 0 < Lx) (hLz : 0 < Lz) :
         ∃ w ∈ (couette Lx Lz (1 / 2)).criticalFields, w ≠ 0 ∧ (couette Lx Lz (1 / 2)).StreamwiseIndependent w) :=
   ⟨(thm_rot_proof Lx Lz hLx hLz).1, (thm_rot_proof Lx Lz hLx hLz).2 fun ν hν =>
     leray_hopf_existence _ (couette_admissible hLx hLz (1 / 2)) trivial ν hν⟩
+
+/-- **Theorem 4.** In a plane Couette box with positive periods, suppose every critical field at `q = 1/2` is independent of `x`.
+Then for `q` sufficiently close to `1/2`, depending only on the box, `R_G = R_L = R_E / (2 √(q(1-q)))`. -/
+theorem thm_nearhalf (Lx Lz : ℝ) (hLx : 0 < Lx) (hLz : 0 < Lz)
+    (hK : ∀ w ∈ (couette Lx Lz (1 / 2)).criticalFields, (couette Lx Lz (1 / 2)).StreamwiseIndependent w) :
+    ∃ ε > (0 : ℝ), ∀ q : ℝ, |q - 1 / 2| < ε →
+      (couette Lx Lz q).globalLimit = (couette Lx Lz q).linearLimit ∧
+      (couette Lx Lz q).linearLimit = (((couette Lx Lz q).energyLimit / (2 * Real.sqrt (q * (1 - q))) : ℝ) : EReal) :=
+  Near.nearhalf Lx Lz hLx hLz hK
 
 /-- For every flow of Section 2, `R^*` is the smallest energy limit over all periods, and the energy limit of the infinite channel or pipe. In detail: `ν^*`
 is positive, no domain of the same kind (channel or pipe) with positive periods and the same profile and rotation has a smaller energy limit, some choice of the periods gives
@@ -109,8 +120,9 @@ theorem least_energy_limit (F : ShearFlow) (hF : F.Admissible) :
   least_energy_limit_proof F hF
 
 /-- **Theorem 5.** Take a flow of Section 2 with `U` and `q` as in Theorem 2, and assume (H) (`HypothesisH1`). There are a margin `δ > 0` and a rate `rate > 0`,
-depending on `U` and `q` only, such that for `0 < R ≤ R^* + δ` and for all periods, and also in the infinite channel or pipe, every solution decays like
-`‖u(t)‖ ≤ 2 exp(-rate t) ‖u(0)‖`, whatever its size. So `R_G ≥ R^* + δ` for all periods. The periods of `F.domain` play no role in `R^*`, `δ` and `rate`,
+depending on `U` and `q` only. For `0 < R ≤ R^* + δ` each solution satisfies `‖u(t)‖ ≤ 2 exp(-rate t) ‖u(0)‖` for every `t ≥ 0`, whatever its size.
+This holds for all positive periods in the same geometry as `F` and in the corresponding infinite channel or pipe.
+So `R_G ≥ R^* + δ` throughout. The periods of `F.domain` play no role in `R^*`, `δ` and `rate`,
 only whether `F.domain` is a channel or a pipe. -/
 theorem thm_periods (F : ShearFlow) (hF : F.Admissible) (hwall : F.ShearAtWall) (htilt : F.TiltNonzero)
     (h : F.HypothesisH1) :
@@ -131,7 +143,7 @@ theorem prop_H1_couette_numbers (Lx Lz q : ℝ) :
   prop_H1_couette_numbers_proof Lx Lz q
 
 /-- **Theorem 5 for plane Couette flow**, without further hypotheses, at every rotation number `q ≠ 1/2`, for all periods and in the infinite
-channel. -/
+channel. The decay bound holds for every `t ≥ 0`. -/
 theorem thm_periods_couette (q : ℝ) (hq : q ≠ 1 / 2) :
     ∃ δ > 0, ∃ rate > 0, ∀ D : Domain, D.PosPeriods → ¬ D.IsPipe →
       (∀ R, 0 < R → R ≤ (couette 1 1 q).leastEnergyLimit + δ →
@@ -153,7 +165,7 @@ theorem prop_H1_poiseuille_numbers (Lx Lz q : ℝ) :
       ∀ k ∈ (poiseuille Lx Lz q).criticalWavevectors, k.1 = 0 :=
   prop_H1_poiseuille_numbers_proof Lx Lz q
 
-/-- **Theorem 5 for plane Poiseuille flow**, without further hypotheses, at every rotation number, for all periods and in the infinite channel. -/
+/-- **Theorem 5 for plane Poiseuille flow**, without further hypotheses, at every rotation number, for all periods and in the infinite channel. The decay bound holds for every `t ≥ 0`. -/
 theorem thm_periods_poiseuille (q : ℝ) :
     ∃ δ > 0, ∃ rate > 0, ∀ D : Domain, D.PosPeriods → ¬ D.IsPipe →
       (∀ R, 0 < R → R ≤ (poiseuille 1 1 q).leastEnergyLimit + δ →
@@ -174,7 +186,7 @@ theorem prop_H1_pipe_numbers (Lx : ℝ) : 81.40 < (pipeFlow Lx).leastEnergyLimit
     ∀ k ∈ (pipeFlow Lx).criticalWavevectors, k.2 = 1 ∨ k.2 = -1 :=
   prop_H1_pipe_numbers_proof Lx
 
-/-- **Theorem 5 for pipe flow**, without further hypotheses, for all periods and in the infinite pipe. -/
+/-- **Theorem 5 for pipe flow**, without further hypotheses, for all periods and in the infinite pipe. The decay bound holds for every `t ≥ 0`. -/
 theorem thm_periods_pipe :
     ∃ δ > 0, ∃ rate > 0, ∀ D : Domain, D.PosPeriods → D.IsPipe →
       (∀ R, 0 < R → R ≤ (pipeFlow 1).leastEnergyLimit + δ →
