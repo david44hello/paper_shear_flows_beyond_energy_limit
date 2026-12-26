@@ -1,0 +1,220 @@
+version: v0.4
+project:
+  name: >-
+    Plane Couette, plane Poiseuille and pipe flow stay globally stable beyond the energy limit
+  description: >-
+    Twenty-two compared statements on the global stability of parallel flows in channels and pipes. All objects are
+    defined concretely. The energy space H has zero normal component at the walls and the dissipation space V has the no-slip condition. The setting includes Leray-Hopf
+    solutions of the Navier-Stokes equations for the disturbance of a parallel flow, the energy limit R_E, the limit
+    of linear stability R_L and the limit of global stability R_G. Lengths are in units of half the channel width or
+    of the pipe radius, the mean pressure gradient is prescribed and R is 1/nu. Periods of periodic domains are positive. Profiles are smooth and nonconstant on the physical interval,
+    [-1,1] for height in a channel or [0,1] for the squared radius in a pipe. Plane Couette flow is U = y, plane Poiseuille flow U = 1 - y^2, pipe flow U = 1
+    - r^2. Rotation with the number q adds the force q (v, -u, 0) to the equation of the disturbance (u, v, w). No
+    result of other authors is assumed. (1) thm_iff: for every flow with a smooth nonconstant profile in a periodic
+    channel, with or without rotation, or in a periodic pipe without rotation, R_G = R_E if and only if R_L = R_E, and
+    this holds if and only if the critical fields of the energy method contain an eigenvector (complex fields are
+    allowed) of the skew part of the linearized operator. (2) thm_shear: for the same flows R_G
+    > R_E for all periods, if the profile has a nonzero slope at one wall at least and U'/2 - q is not identically
+    zero. Special cases are thm_shear_pipe, thm_shear_couette for q other than 1/2, thm_shear_poiseuille, and
+    thm_shear_channel for every flow without rotation in a channel with positive periods, a profile smooth on [-1,1] and a nonzero slope
+    at a wall. (3) thm_rot: for rotating plane Couette flow R_G > R_E if q is not 1/2, and for q = 1/2 R_G = R_E if
+    and only if some nonzero critical field does not depend on the streamwise coordinate. (4) thm_nearhalf gives
+    R_G = R_L = R_E / (2 sqrt(q(1-q))) in a plane Couette box with positive periods if every critical field is independent
+    of x and q is close enough to 1/2, with the neighborhood depending only on the box. (5) thm_periods: for an admissible flow
+    in a periodic or infinite domain with a nonzero wall slope, U'/2 - q not identically zero and condition (H) on the critical wavevectors (1/R* is the supremum of the wave energy quotients over nonzero wavevectors and is attained at finitely many
+    wavevectors, none of them zero, and is a simple eigenvalue at each of them) there are delta > 0 and a positive
+    rate such that for 0 < R <= R* + delta every Leray-Hopf solution has L^2 norm at most 2 exp(-rate t) times its initial L^2 norm at each
+    t >= 0. This holds for every choice of positive periods in the same geometry and on its infinite counterpart. (6) prop_H1_couette, prop_H1_poiseuille and prop_H1_pipe prove (H) for plane Couette flow and plane Poiseuille
+    flow, at every rotation number, and for pipe flow. So thm_periods_couette (for q other than 1/2),
+    thm_periods_poiseuille (for every q) and thm_periods_pipe need no additional hypothesis (H). prop_H1_couette_numbers,
+    prop_H1_poiseuille_numbers and prop_H1_pipe_numbers prove 20.66 < R* < 20.67 for plane Couette flow, 49.60 < R* <
+    49.70 for plane Poiseuille flow and 81.40 < R* < 81.55 for pipe flow, and the form of the critical wavevectors.
+    (7) Explicit bounds: thm_numbers, plane Couette flow without rotation with spanwise period 1.2 pi and streamwise
+    period 1.75 pi, 2 pi, 3 pi, 4 pi is globally stable for 0 < R <= 24.25, 23.63, 22.07, 21.50, and
+    numbers_beyond_energy_limit shows that these values exceed R_E by the factors 1.169, 1.139, 1.064, 1.037 at least;
+    thm_pipe, pipe flow with period 2 pi / a_0 for a_0 = 5/2, 1, 5/8, 1/2, 5/16 is globally stable for 0 < R <= 87.3,
+    82.7, 82.3, 82.2, 82.0, and pipe_beyond_energy_limit shows that these values exceed R_E by the factors 1.053,
+    1.014, 1.008, 1.008, 1.005 at least.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.AP, physics.flu-dyn]
+  msc2020: [76E05, 76D05, 35Q30, 37N10]
+sources:
+- title: "Plane Couette, plane Poiseuille and pipe flow stay globally stable beyond the energy limit"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25547909
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25547909
+  relationship: formalizes
+  note: >-
+    Preprint. 10.5281/zenodo.25547909 is the concept DOI for all versions. The compared statements follow Theorems 1 to 7
+    and Proposition 1 with the numbers of version 4.
+    Theorem 4 is new in version 3. The present Theorems 5, 6 and 7 are Theorems 4, 5 and 6 of versions 1 and 2.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Plane Couette, plane Poiseuille and pipe flow stay globally stable beyond the energy limit
+  abstract: >-
+    Machine-checked proofs of Theorems 1 to 7 and Proposition 1 of the source paper. The laminar state of
+    plane Couette flow without rotation, plane Poiseuille flow without rotation and pipe flow is globally stable beyond the energy limit, for three-dimensional
+    disturbances of any size, in every periodic channel and pipe and in the infinite ones, where the existence of
+    solutions is not proved. For each flow one Reynolds number above its smallest energy limit serves for all periods
+    at once. For smooth nonconstant profiles in periodic channels, and in periodic pipes without rotation, the energy
+    limit is the true limit of global stability if and only if it is the limit of linear stability. For rotating plane Couette flow
+    in a periodic box with every critical field independent of the streamwise coordinate, the global and linear
+    limits agree for all rotation numbers sufficiently close to 1/2. Explicit bounds are proved for plane Couette flow in four boxes and for pipe flow at five lengths, by certificates in integers
+    that Lean's kernel checks. No result of other authors is assumed.
+status:
+  scope: >-
+    The 22 compared theorems cover Theorems 1 to 7 and Proposition 1 of the paper, the named special cases,
+    the bounds for R* after Proposition 1 and lower bounds for the ratios R_c/R_E of Tables 2 and 3.
+    The library also proves four results outside the comparison (the energy method, existence of Leray-Hopf
+    solutions in periodic channels and pipes, the characterization of R* and the calculation in Remark 1).
+    The standard identifications of the spaces H and V and the extension of the weak equation to all tests in V
+    with time derivative in L^(4/3)(V') lie outside the formalization.
+    Existence on the infinite domains lies outside the formalization. Theorem 5 there concerns every solution.
+    Other omissions include formula (23), Figure 2, the discussion of narrow boxes, the conditions on periods
+    and separate decay rates after Theorem 4, the additional instability result of Appendix A.4 for the whole
+    interval 0 < q < 1, the extension in Appendix A.5 and the other periods in Section 6.
+    Lean does not prove the smoothness and mean statement of Lemma 1, the explicit size of the ball in Lemma 4,
+    the full strict form of Lemma 8, the additional instability and escape assertions near Theorem 1,
+    the initial rate identity of Remark 1, Remarks 2 to 5 or the simulations of Section 7. Numerical omissions
+    include the decimals and exhaustiveness of Table 1, the lower enclosure at R = 20.731, the critical wavenumbers and the last
+    column of Table 2, the decimals of R_E in Table 3 and the energy limit 91.04 for pipe fields of angular number 2.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    For Tables 2 and 3 the formalized statements give upper bounds for R_E and lower bounds for the ratios.
+    The calculation in Remark 1 gives production minus dissipation without proving the initial rate identity.
+    H and V are closures of smooth divergence-free test fields that vanish near the walls.
+    The weak equation is integrated against these fields. The standard identifications of the spaces, the
+    extension to all tests in V and the estimate for the time derivative in L^(4/3)(V') are not proved in Lean.
+    thm_periods_poiseuille holds at every rotation number. Several proofs differ from the printed ones: Theorem 1 with
+    a small ball and a quadratic functional in place of the argument over one unit of time, Theorem 4 using a weighted
+    energy and a growing functional on the rescaled mean, Theorems 6 and 7 and the
+    computations for Proposition 1 by integer certificates in place of finite matrices. The auxiliary fields
+    and coefficients of the certificates can differ from those in the paper. WHAT_TO_READ.md has the
+    details.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: ShearStability
+  statements:
+  - source: "Theorem 1, Section 3. The mean pressure gradient is prescribed. In all rows a smooth nonconstant profile means smooth and nonconstant on [-1,1] in a channel or on [0,1] as a function of the squared radius in a pipe. Lengths are in units of half the channel width or of the pipe radius, R = 1/nu, |u| in a decay estimate is the L^2 norm, plane Couette flow is U = y, plane Poiseuille flow U = 1 - y^2, pipe flow U = 1 - r^2, and rotation with the number q adds the force q (v, -u, 0). Every admissible flow (smooth nonconstant profile, positive periods, no rotation in a pipe) in a periodic channel or pipe: R_G = R_E if and only if R_L = R_E, and R_L = R_E if and only if the critical fields contain an eigenvector of the skew part A of the linearized operator (complex fields are allowed). No hypothesis from the literature."
+    lean: ShearStability.thm_iff
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2, Section 4. Every admissible flow (smooth nonconstant profile, positive periods, no rotation in a pipe) in a periodic channel or pipe, every choice of the periods. The profile has a nonzero slope at one wall at least, and U'/2 - q is not identically zero. Then R_G > R_E."
+    lean: ShearStability.thm_shear
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (pipe flow), Section 4. Pipe flow U = 1 - r^2 with any positive period."
+    lean: ShearStability.thm_shear_pipe
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (plane Couette flow), Section 4. Plane Couette flow with any positive periods and any rotation number q other than 1/2."
+    lean: ShearStability.thm_shear_couette
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (plane Poiseuille flow), Section 4. Plane Poiseuille flow with any positive periods and any rotation number."
+    lean: ShearStability.thm_shear_poiseuille
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 (channel flows without rotation), Section 4. Every flow without rotation in a periodic channel with a smooth profile up to the walls and a nonzero slope at one wall at least, any positive periods."
+    lean: ShearStability.thm_shear_channel
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3, Section 4. Rotating plane Couette flow with any positive periods. R_G > R_E for every q other than 1/2. For q = 1/2: R_G = R_E if and only if some nonzero critical field does not depend on x."
+    lean: ShearStability.thm_rot
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4, Section 4, Appendix A.4. Plane Couette flow in a box with positive periods. If every critical field is independent of x, then for all q in a neighborhood of 1/2 depending only on the box, R_G = R_L = R_E / (2 sqrt(q(1-q))). The critical fields are defined using q = 1/2 because the energy form is independent of q."
+    lean: ShearStability.thm_nearhalf
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5, Section 5. For an admissible flow (smooth nonconstant profile, positive periods, no rotation in a pipe) as in Theorem 2 (nonzero slope at a wall, U'/2 - q not identically zero) with the condition (H): there are delta > 0 and a rate > 0, chosen before the periods, such that for 0 < R <= R* + delta, for all positive periods and also in the infinite channel or pipe, for every t >= 0 each Leray-Hopf solution satisfies |u(t)| <= 2 exp(-rate t) |u(0)|, and R_G >= R* + delta."
+    lean: ShearStability.thm_periods
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 1 (plane Couette flow), Section 5, Appendix D. The condition (H) holds, at every rotation number."
+    lean: ShearStability.prop_H1_couette
+    module: RegistryChallenge
+    status: proved
+  - source: "The bounds after Proposition 1 (plane Couette flow), Section 5, Appendix D. 20.66 < R* < 20.67, and every critical wavevector is (0, b)."
+    lean: ShearStability.prop_H1_couette_numbers
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 for plane Couette flow, Section 5. Theorem 5 without (H) as a condition, for every rotation number q other than 1/2."
+    lean: ShearStability.thm_periods_couette
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 1 (plane Poiseuille flow), Section 5, Appendix D. The condition (H) holds, at every rotation number."
+    lean: ShearStability.prop_H1_poiseuille
+    module: RegistryChallenge
+    status: proved
+  - source: "The bounds after Proposition 1 (plane Poiseuille flow), Section 5, Appendix D. 49.60 < R* < 49.70, and every critical wavevector is (0, b)."
+    lean: ShearStability.prop_H1_poiseuille_numbers
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 for plane Poiseuille flow, Section 5. Theorem 5 without (H) as a condition, for every rotation number."
+    lean: ShearStability.thm_periods_poiseuille
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 1 (pipe flow), Section 5, Appendix D. The condition (H) holds."
+    lean: ShearStability.prop_H1_pipe
+    module: RegistryChallenge
+    status: proved
+  - source: "The bounds after Proposition 1 (pipe flow), Section 5, Appendix D. 81.40 < R* < 81.55, and every critical wavevector is (a, 1) or (a, -1)."
+    lean: ShearStability.prop_H1_pipe_numbers
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5 for pipe flow, Section 5. Theorem 5 without (H) as a condition."
+    lean: ShearStability.thm_periods_pipe
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 6, Section 6. Plane Couette flow without rotation with spanwise period 1.2 pi and streamwise period 1.75 pi, 2 pi, 3 pi, 4 pi: globally stable for every 0 < R <= 24.25, 23.63, 22.07, 21.50."
+    lean: ShearStability.thm_numbers
+    module: RegistryChallenge
+    status: proved
+  - source: "Table 2, the ratios R_c/R_E, Section 6. In the four boxes of Theorem 6: 0 < R_E < 20.7315, and R_c exceeds R_E by the factors 1.169, 1.139, 1.064, 1.037 at least. The lower bound at R = 20.731, the critical wavenumbers and the last column of Table 2 are outside the formalization."
+    lean: ShearStability.numbers_beyond_energy_limit
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 7, Section 6. Pipe flow with the period 2 pi / a_0, a_0 = 5/2, 1, 5/8, 1/2, 5/16: globally stable for every 0 < R <= 87.3, 82.7, 82.3, 82.2, 82.0."
+    lean: ShearStability.thm_pipe
+    module: RegistryChallenge
+    status: proved
+  - source: "Table 3, the ratios R_c/R_E, Section 6. For the five lengths of Theorem 7: 0 < R_E < 82.88, 81.545, 81.634, 81.545, 81.591, and R_c exceeds R_E by the factors 1.053, 1.014, 1.008, 1.008, 1.005 at least. The decimals of R_E in Table 3 are not formalized."
+    lean: ShearStability.pipe_beyond_energy_limit
+    module: RegistryChallenge
+    status: proved

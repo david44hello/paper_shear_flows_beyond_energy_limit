@@ -1,0 +1,35 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "ShearStability.thm_iff",
+    "ShearStability.thm_shear",
+    "ShearStability.thm_shear_pipe",
+    "ShearStability.thm_shear_couette",
+    "ShearStability.thm_shear_poiseuille",
+    "ShearStability.thm_shear_channel",
+    "ShearStability.thm_rot",
+    "ShearStability.thm_nearhalf",
+    "ShearStability.thm_periods",
+    "ShearStability.prop_H1_couette",
+    "ShearStability.prop_H1_couette_numbers",
+    "ShearStability.thm_periods_couette",
+    "ShearStability.prop_H1_poiseuille",
+    "ShearStability.prop_H1_poiseuille_numbers",
+    "ShearStability.thm_periods_poiseuille",
+    "ShearStability.prop_H1_pipe",
+    "ShearStability.prop_H1_pipe_numbers",
+    "ShearStability.thm_periods_pipe",
+    "ShearStability.thm_numbers",
+    "ShearStability.numbers_beyond_energy_limit",
+    "ShearStability.thm_pipe",
+    "ShearStability.pipe_beyond_energy_limit"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
